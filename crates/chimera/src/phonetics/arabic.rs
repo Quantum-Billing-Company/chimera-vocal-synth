@@ -138,6 +138,29 @@ pub fn prepare(text: &str, pausal: Pausal) -> String {
     out
 }
 
+/// Text → the same text with its marks filled in, for the writer to see and correct (the تشكيل
+/// button): the model's marks on every letter the writer left bare, the helping vowels between
+/// words, and the listed words' marks where they keep the writer's letters (هذا → هٰذَا, but
+/// عمرو keeps its و). Nothing else changes: no pausal forms, no letters added or dropped, so
+/// reading the result gives what reading the bare text did, short of the phrase ends.
+pub fn tashkeel(text: &str) -> String {
+    let text = normalize_letters(text);
+    let text = written_out_where(&text, |word, full| strip_marks(full) == word);
+    let mut chars = split_marks(&text);
+    fill_marks(&mut chars);
+    helping_vowels(&mut chars);
+    let mut out = String::with_capacity(text.len() * 2);
+    for ch in chars {
+        out.push(ch.c);
+        out.push_str(&ch.marks);
+    }
+    out
+}
+
+fn strip_marks(s: &str) -> String {
+    s.chars().filter(|&c| !is_mark(c)).collect()
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pausal {
     None,
@@ -147,6 +170,11 @@ pub enum Pausal {
 
 /// The listed words, typed without marks, written out.
 fn written_out(text: &str) -> String {
+    written_out_where(text, |_, _| true)
+}
+
+/// `written_out`, for the listed words `keep(word, full)` accepts.
+fn written_out_where(text: &str, keep: impl Fn(&str, &str) -> bool) -> String {
     let cs: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
     let mut i = 0;
@@ -158,7 +186,7 @@ fn written_out(text: &str) -> String {
             }
             let word: String = cs[i..j].iter().collect();
             let bare = !word.chars().any(is_mark);
-            match LEXICON.iter().find(|(w, _)| bare && *w == word) {
+            match LEXICON.iter().find(|(w, full)| bare && *w == word && keep(w, full)) {
                 Some((_, full)) => out.push_str(full),
                 None => out.push_str(&word),
             }

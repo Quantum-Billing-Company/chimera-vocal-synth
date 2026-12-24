@@ -171,3 +171,29 @@ fn sung_consonants_are_held_longer_than_the_planner_s_default() {
     let r = syl[1].onset.iter().find(|s| s.ipa == "r").expect("r");
     assert!(r.dur.unwrap() > 0.11, "{:?}", r.dur);
 }
+
+#[test]
+fn tashkeel_fills_marks_and_keeps_the_writers_letters_and_marks() {
+    let strip = |s: &str| s.chars().filter(|&c| !arabic::is_mark(c)).collect::<String>();
+    for text in ["ذهب الولد إلى المدرسة", "هذا بيت عمرو.", "من البيت", "كتب الطالبُ الدرسَ"] {
+        let out = arabic::tashkeel(text);
+        // the same letters, so the box holds what the writer typed
+        assert_eq!(strip(&out), strip(text), "{text} → {out}");
+        // every letter that takes a vowel has one or sukun or shadda (bare alif, ى, long و/ي aside)
+        assert!(out.chars().filter(|&c| arabic::is_mark(c)).count() > strip(text).chars().filter(|c| *c != ' ').count() / 2, "{out}");
+    }
+    // the writer's own marks stay where they wrote them
+    let out = arabic::tashkeel("كتب الطالبُ الدرسَ");
+    assert!(out.contains("الطَّالِبُ") || out.contains("الطّالِبُ") || out.contains("ٱلطَّالِبُ") || out.contains("بُ "), "{out}");
+    assert!(out.ends_with("سَ"), "{out}");
+    // a listed word gets its marks (هذا with its dagger alif), عمرو keeps its silent و
+    let out = arabic::tashkeel("هذا بيت عمرو.");
+    assert!(out.starts_with("هٰذَا"), "{out}");
+    assert!(strip(&out).contains("عمرو"), "{out}");
+    // the helping vowel between words: مِنَ الْبَيْتِ
+    assert!(arabic::tashkeel("من البيت").starts_with("مِنَ"), "{}", arabic::tashkeel("من البيت"));
+    // reading the filled text says what reading the bare text did
+    let bare = phrases("ذهب الولد إلى المدرسة.", Lang::Ar);
+    let filled = phrases(&arabic::tashkeel("ذهب الولد إلى المدرسة."), Lang::Ar);
+    assert_eq!(ipa(&bare[0].segments), ipa(&filled[0].segments));
+}

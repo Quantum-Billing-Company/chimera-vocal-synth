@@ -4,10 +4,11 @@ import { useStore } from "../store.ts";
 import { useSing } from "../singing.ts";
 import { speakText, speakPhrases, stopSpeaking, onPlan, currentPlan, spokenWordNow, speakingNow, useSpeech } from "../speech.ts";
 import { mouthWords } from "../mouthWords.ts";
-import { tokenizeIpa, type DialectPreset, type Lang } from "../../wasm/engine.ts";
+import { hasArabic, tokenizeIpa, type DialectPreset, type Lang } from "../../wasm/engine.ts";
 import { Menu, Slider } from "./Controls.tsx";
 import { Chip, Screen } from "./Screen.tsx";
 import { LangPick } from "./LangPick.tsx";
+import { Tashkeel } from "./Tashkeel.tsx";
 import { ActionBar, PrimaryButton } from "./ActionBar.tsx";
 import { ScoreView, planNow } from "./ScoreView.tsx";
 import { TubeView } from "./TubeView.tsx";
@@ -240,6 +241,7 @@ export function SpeakRight() {
         <Chip on={ipa} onClick={() => setIpa(!ipa)}>
           Text is IPA
         </Chip>
+        {!ipa && hasArabic(text) && <Tashkeel text={text} onFill={setText} />}
       </ActionBar>
       <Screen className="s-say" label="What to say">
         <div className={`say${inPlugin ? " say-lined" : ""}`}>

@@ -200,6 +200,12 @@ export function speakPhrases(text: string, lang: Lang = "en", dialect?: DialectP
   return call("speakPhrases", { text, lang, dialect });
 }
 
+/** Arabic text with its vowel marks filled in (the model's, on the letters the writer left bare),
+ *  the writer's letters and marks kept: the تشكيل button puts it in the box to check and fix. */
+export function arTashkeel(text: string): string {
+  return call("arTashkeel", { text });
+}
+
 /** Whether Speak reads Mandarin in `text` with the chip `lang`: a phrase with Han characters, or a
  *  line of toned pinyin (routed by script, as Sing reads lyrics; the language chips say what other
  *  Latin script is, and only English lets pinyin stand without Han or kana beside it). */

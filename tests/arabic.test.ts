@@ -6,11 +6,18 @@ import { describe, expect, test } from "bun:test";
 import { initEngine } from "./harness.ts";
 
 await initEngine();
-const { speakPhrases, lyricsToSyllables, planPhrases, hasArabic } = await import("../src/wasm/engine.ts");
+const { speakPhrases, lyricsToSyllables, planPhrases, hasArabic, arTashkeel } = await import("../src/wasm/engine.ts");
 const { wordSpans } = await import("../src/ui/words.ts");
 const male = { female: 0, child: 0 };
 
 describe("Arabic", () => {
+  test("the تشكيل button's call fills the marks and keeps the letters", () => {
+    const out = arTashkeel("ذهب الولد إلى المدرسة");
+    expect(out.replace(/[\u064b-\u0655\u0670]/gu, "")).toBe("ذهب الولد إلى المدرسة");
+    expect(out.length).toBeGreaterThan(30);
+    expect(arTashkeel("صَبَاحُ الْخَيْرِ")).toBe("صَبَاحُ الْخَيْرِ");
+  });
+
   test("Speak reads Arabic by its script, whichever language chip is lit", () => {
     for (const lang of ["en", "tr", "es", "fi", "ar"] as const) {
       const phrases = speakPhrases("اَلسَّلَامُ عَلَيْكُمْ؟", lang);
