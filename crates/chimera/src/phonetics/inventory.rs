@@ -150,7 +150,7 @@ const ALVPAL_STOP: Tg = &[(TtX, 5.85), (TtY, 10.0), (TbX, 3.6), (TbY, 8.1), (Lip
 const TIP_CURL: &[ArticKey] = &[TtX, TtY, TtCurl];
 /// The pharyngeal secondary gesture of the Arabic emphatics (ص ض ط ظ): the tongue body low and
 /// back and the root retracted, about where [ɑ] has them and a little further back.
-const EMPHATIC: Tg = &[(TbX, 1.7), (TbY, 6.3), (Root, -0.7)];
+const EMPHATIC: Tg = &[(TbX, 1.45), (TbY, 6.0), (Root, -0.95)];
 const EMPH_TIP: &[ArticKey] = &[TtX, TtY, TbX, TbY, Root];
 const EMPH_FRIC: &[ArticKey] = &[TtX, TtY, Jaw, TbX, TbY, Root];
 

@@ -109,7 +109,8 @@ fn emphatics_darken_the_a_and_plan() {
     let p = phrases("صَبَاحُ الْخَيْرْ", Lang::En);
     let segs = &p[0].segments;
     assert_eq!(segs[0].ipa, "sˤ");
-    assert_eq!(segs[1].ipa, "ɑ");
+    // the a after it is the back [ɑ̠]
+    assert_eq!(segs[1].ipa, "ɑ̠");
     // and the planner voices every sound the reader writes (nothing skipped)
     let plan = plan_utterance(segs, &PlanOptions { body: BodyMix::MALE, ..Default::default() });
     let planned: Vec<&str> = plan.segments.iter().map(|s| s.ipa.as_str()).filter(|s| *s != "_").collect();

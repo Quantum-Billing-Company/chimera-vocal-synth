@@ -345,7 +345,8 @@ fn consonant(c: char) -> Option<&'static str> {
         'خ' => "χ",
         'د' => "d",
         'ذ' => "ð",
-        'ر' => "ɾ",
+        // a trill: as a tap [ɾ] the recogniser heard it as d or t (خير as خيد, شكرا as شكتا)
+        'ر' => "r",
         'ز' => "z",
         'س' => "s",
         'ش' => "ʃ",
@@ -399,7 +400,7 @@ fn vowel_ipa(v: V) -> &'static str {
 }
 
 fn is_vowel_ipa(ipa: &str) -> bool {
-    matches!(ipa, "a" | "i" | "u" | "ɑ" | "ɪ")
+    matches!(ipa, "a" | "i" | "u" | "ɑ" | "ɑ̠" | "ɪ")
 }
 
 /// Where the word stands in its phrase.
@@ -621,8 +622,8 @@ fn lengthen(out: &mut Vec<Phone>, v: &'static str, at: usize) {
     }
 }
 
-/// a beside an emphatic (or q, χ, ʁ, or r not next to i) is [ɑ]; a short i beside a
-/// pharyngealised consonant is [ɪ].
+/// a beside a pharyngealised emphatic is the back [ɑ̠], beside q, χ, ʁ, r or a dark l [ɑ]; a short i
+/// beside a pharyngealised consonant is [ɪ].
 fn tafkhim(out: &mut [Phone]) {
     let n = out.len();
     for i in 0..n {
@@ -631,7 +632,10 @@ fn tafkhim(out: &mut [Phone]) {
             continue;
         }
         let near = |f: fn(&str) -> bool| (i > 0 && f(out[i - 1].ipa)) || (i + 1 < n && f(out[i + 1].ipa)) || (i + 2 < n && !is_vowel_ipa(out[i + 1].ipa) && f(out[i + 2].ipa) && out[i + 1].ipa == out[i + 2].ipa);
-        if ipa == "a" && (near(emphatic) || near(|s| s == "ɾ")) {
+        if ipa == "a" && near(pharyngealised) {
+            // the emphatics pull it furthest back: Finnish's back [ɑ̠] (F2 about 1190 Hz, male)
+            out[i].ipa = "ɑ̠";
+        } else if ipa == "a" && (near(emphatic) || near(|s| s == "r")) {
             out[i].ipa = "ɑ";
         } else if ipa == "i" && !out[i].long && near(pharyngealised) {
             out[i].ipa = "ɪ";
@@ -643,10 +647,10 @@ fn tafkhim(out: &mut [Phone]) {
 /// are English's stressed vowels, too long for a short vowel and too short for a long one.
 fn vowel_ms(ipa: &str, long: bool) -> [f64; 2] {
     match (ipa, long) {
-        ("a" | "ɑ", false) => [125.0, 55.0],
+        ("a" | "ɑ" | "ɑ̠", false) => [125.0, 55.0],
         ("i" | "ɪ", false) => [100.0, 45.0],
         ("u", false) => [105.0, 45.0],
-        ("a" | "ɑ", true) => [265.0, 130.0],
+        ("a" | "ɑ" | "ɑ̠", true) => [265.0, 130.0],
         (_, true) => [240.0, 115.0],
         _ => [110.0, 50.0],
     }
@@ -985,7 +989,7 @@ mod tests {
 
     #[test]
     fn the_article_and_sun_letters() {
-        assert_eq!(ipa("الْقَمَرُ"), "ʔalqɑmɑɾu");
+        assert_eq!(ipa("الْقَمَرُ"), "ʔalqɑmɑru");
         assert_eq!(ipa("الشَّمْسُ"), "ʔaʃʃamsu");
         let cs: Vec<char> = "الشَّمْسُ".chars().collect();
         let after: String = phones(&cs, Context { after_vowel: true }).iter().map(|p| p.ipa).collect();
@@ -995,8 +999,8 @@ mod tests {
 
     #[test]
     fn emphatics_darken_a() {
-        assert_eq!(ipa("صَبَاحٌ"), "sˤɑbaːħun");
-        assert_eq!(ipa("طَالِبٌ"), "tˤɑːlibun");
+        assert_eq!(ipa("صَبَاحٌ"), "sˤɑ̠baːħun");
+        assert_eq!(ipa("طَالِبٌ"), "tˤɑ̠ːlibun");
     }
 
     #[test]
@@ -1004,7 +1008,7 @@ mod tests {
         assert_eq!(prepare("كِتَابٌ", Pausal::All), "كِتَابْ");
         assert_eq!(prepare("كِتَابًا", Pausal::All), "كِتَابَا");
         assert_eq!(prepare("مَدْرَسَةٌ", Pausal::All), "مَدْرَسَة");
-        assert_eq!(ipa("مَدْرَسَة"), "madɾɑsa");
+        assert_eq!(ipa("مَدْرَسَة"), "madrɑsa");
         // a typed final vowel is sung
         assert_eq!(prepare("كِتَابٌ", Pausal::Predicted), "كِتَابٌ");
     }
