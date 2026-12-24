@@ -60,14 +60,20 @@ Most of that text is classical (fiqh, hadith, grammar), so the model leans class
 
 There is no native speaker's verdict yet (the front-end design asks for one). The renders were
 read back by a speech recogniser, Whisper small (multilingual, through faster-whisper), as the
-other languages are checked by the scramble test:
+other languages are checked by the scramble test. On eight everyday MSA sentences, each rendered
+in the male and the female voice, comparing words without their marks:
 
-| Text (male voice unless marked) | Heard |
-|---|---|
-| اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ. | أسلام وعليكم ورحمة الله وبركاته |
-| صَبَاحُ الْخَيْرِ. كَيْفَ حَالُكَ الْيَوْمَ؟ (female) | الصباح ورخايد كيف حالك اليوم |
+| | Word errors | Character errors |
+|---|---|---|
+| ر as a tap [ɾ] (first version) | 79.5% | 30.3% |
+| ر as a trill [r], typed with full tashkeel | 61.5% | 24.3% |
+| the same sentences typed plain (marks from the model) | 61.5% | 26.9% |
 
-The same recogniser hears the English "Hello and welcome to this beautiful world." word for word.
+Some lines it hears word for word or nearly: اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ
+(heard as أسلام وعليكم ورحمة الله وبركاته), شكرا جزيلا على المساعدة, and sung, أَنَا صَوْتٌ مِنْ
+هَوَاءْ، أُغَنِّي لَكَ كُلَّ مَسَاءْ (heard as أنا صوت من هوا أغني لك كل مصاب). It still hears ص as س,
+and the female voice less well than the male. The same recogniser hears the English "Hello and
+welcome to this beautiful world." word for word. A recogniser is a screen, not a listener.
 
 ## Not yet
 
