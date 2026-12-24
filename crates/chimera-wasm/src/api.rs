@@ -145,7 +145,7 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             let text = arg::<String>(req, "text")?;
             let lang = arg::<Option<Lang>>(req, "lang")?.unwrap_or_default();
             let phrases = match lang {
-                Lang::En => st.g2p.to_phrases(&text),
+                Lang::En | Lang::Ar => st.g2p.to_phrases(&text),
                 Lang::Tr => turkish::to_phrases(&text),
                 Lang::Es => {
                     let mut es = SpanishG2P::new();
@@ -161,7 +161,7 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             let reduce = arg::<Option<bool>>(req, "reduce")?.unwrap_or(true);
             let lang = arg::<Option<Lang>>(req, "lang")?.unwrap_or_default();
             match lang {
-                Lang::En => to_json(&st.g2p.word(&word, reduce)),
+                Lang::En | Lang::Ar => to_json(&st.g2p.word(&word, reduce)),
                 Lang::Tr => to_json(&turkish::word(&word, true)),
                 Lang::Es => {
                     let mut es = SpanishG2P::new();

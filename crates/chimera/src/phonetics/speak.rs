@@ -22,7 +22,7 @@ use super::english::{EnglishG2P, Phrase, normalize_apostrophes};
 use super::mandarin::{MandarinLexicon, Pinyin, SpokenPhrase, is_han, is_phrase_punct, tone_mark};
 use super::syllables::{FrontEnd, Lang};
 use super::spanish::SpanishG2P;
-use super::{Intonation, Segment, finnish, turkish};
+use super::{Intonation, Segment, arabic, finnish, turkish};
 
 /// A stretch of a phrase and the reader it goes to.
 #[derive(Debug, PartialEq)]
@@ -195,7 +195,7 @@ fn latin_words(text: &str, lang: Lang, g2p: &EnglishG2P, es: &SpanishG2P) -> (Ve
         Lang::Tr => turkish::speak_words(text),
         Lang::Es => es.speak_words(text),
         Lang::Fi => finnish::speak_words(text),
-        Lang::En => {
+        Lang::En | Lang::Ar => {
             let (mut segs, said) = g2p.speak_words(text);
             for s in &mut segs {
                 s.english = true;
@@ -209,9 +209,14 @@ fn latin_words(text: &str, lang: Lang, g2p: &EnglishG2P, es: &SpanishG2P) -> (Ve
 /// chip, the reader of Latin words (`es` reads Spanish, with its dialect); `zh` is Mandarin's lexicon
 /// (empty: Han characters are skipped, pinyin still read).
 pub fn to_phrases(text: &str, lang: Lang, g2p: &EnglishG2P, es: &SpanishG2P, zh: &MandarinLexicon) -> Vec<Phrase> {
+    // Arabic text (with no Han in it) is read by the Arabic reader, its Latin words and numbers
+    // by the chip's
+    if arabic::contains_arabic(text) && !text.chars().any(is_han) {
+        return arabic::to_phrases(text, |t| latin_words(t, lang, g2p, es));
+    }
     if !is_mandarin_text(text, lang) {
         return match lang {
-            Lang::En => g2p.to_phrases(text),
+            Lang::En | Lang::Ar => g2p.to_phrases(text),
             Lang::Tr => turkish::to_phrases(text),
             Lang::Es => es.to_phrases(text),
             Lang::Fi => finnish::to_phrases(text),

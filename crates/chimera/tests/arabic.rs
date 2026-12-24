@@ -1,0 +1,136 @@
+//! Arabic (`phonetics::arabic`): text with and without its marks, through speech, sung lyrics and
+//! the planner (docs/arabic.md).
+use chimera::anatomy::human::BodyMix;
+use chimera::phonetics::arabic::{self, Pausal};
+use chimera::phonetics::english::EnglishG2P;
+use chimera::phonetics::mandarin::MandarinLexicon;
+use chimera::phonetics::planner::{PlanOptions, plan_utterance};
+use chimera::phonetics::songs::DEMO_SONGS;
+use chimera::phonetics::spanish::SpanishG2P;
+use chimera::phonetics::speak;
+use chimera::phonetics::syllables::{Lang, lyrics_in, lyrics_to_syllables};
+use chimera::phonetics::{Intonation, Segment, Syllable};
+
+fn ipa(segs: &[Segment]) -> String {
+    segs.iter().map(|s| s.ipa.as_str()).collect::<Vec<_>>().join(" ")
+}
+
+fn phrases(text: &str, lang: Lang) -> Vec<chimera::phonetics::Phrase> {
+    speak::to_phrases(text, lang, &EnglishG2P::new(), &SpanishG2P::new(), &MandarinLexicon::new())
+}
+
+fn sung(syl: &[Syllable]) -> Vec<String> {
+    syl.iter().map(|s| format!("{}{}{}", s.onset.iter().map(|x| x.ipa.as_str()).collect::<String>(), s.nucleus.ipa, s.coda.iter().map(|x| x.ipa.as_str()).collect::<String>())).collect()
+}
+
+#[test]
+fn speak_reads_arabic_whatever_chip_is_lit() {
+    for lang in [Lang::En, Lang::Tr, Lang::Es, Lang::Fi, Lang::Ar] {
+        let p = phrases("اَلسَّلَامُ عَلَيْكُمْ.", lang);
+        assert_eq!(p.len(), 1, "{lang:?}");
+        // the article before a sun letter: its lam silent, the s long; pausal at the phrase's end
+        assert_eq!(ipa(&p[0].segments), "ʔ a s a l a m u ʕ a l a j k u m", "{lang:?}");
+        assert_eq!(p[0].segments[2].length, Some(1.8));
+        assert_eq!(p[0].words, ["السلام", "عليكم"]);
+    }
+}
+
+#[test]
+fn a_question_mark_asks() {
+    let p = phrases("كَيْفَ حَالُكَ؟", Lang::En);
+    assert_eq!(p[0].intonation, Intonation::Question);
+    // and the Arabic comma parts phrases
+    assert_eq!(phrases("نَعَمْ، شُكْرًا.", Lang::En).len(), 2);
+}
+
+#[test]
+fn latin_words_beside_arabic_go_to_the_chip() {
+    let p = phrases("أَنَا أُحِبُّ hello جِدًّا", Lang::Ar);
+    assert!(p[0].words.contains(&"hello".to_string()), "{:?}", p[0].words);
+    // English words carry English speech's rules, the Arabic ones don't
+    assert!(p[0].segments.iter().any(|s| s.english));
+    assert!(p[0].segments.iter().filter(|s| s.ipa == "ħ").all(|s| !s.english));
+}
+
+#[test]
+fn plain_text_gets_its_marks_from_the_model() {
+    // every Arabic letter but a long vowel's alif has a mark after preparing
+    let out = arabic::prepare("ذهب الولد الى المدرسة", Pausal::None);
+    let bare: Vec<char> = out.chars().filter(|c| arabic::is_letter(*c)).collect();
+    assert_eq!(bare.len(), "ذهبالولدالىالمدرسة".chars().count());
+    assert!(out.chars().filter(|c| arabic::is_mark(*c)).count() >= 10, "{out}");
+    // the first word is the verb ذَهَبَ: its first two letters take fatha
+    assert!(out.starts_with("ذَهَبَ"), "{out}");
+    // a typed mark is kept: the writer's kasra on ذ stays (whatever the model would say)
+    assert!(arabic::prepare("ذِهب", Pausal::None).starts_with("ذِ"));
+}
+
+#[test]
+fn the_pausal_form() {
+    // Speak: a phrase's last word loses its final short vowel and its tanween; -an is a long a
+    assert_eq!(arabic::prepare("كِتَابٌ", Pausal::All), "كِتَابْ");
+    assert_eq!(arabic::prepare("شُكْرًا", Pausal::All), "شُكْرَا");
+    // Sing: a final vowel the writer typed is sung
+    assert_eq!(arabic::prepare("كِتَابٌ", Pausal::Predicted), "كِتَابٌ");
+}
+
+#[test]
+fn sung_syllables_are_cv_and_split_a_doubled_consonant() {
+    let g = EnglishG2P::new();
+    assert_eq!(sung(&lyrics_to_syllables("مُحَمَّدْ", &g)), ["mu", "ħam", "mad"]);
+    assert_eq!(sung(&lyrics_to_syllables("كِتَابْ", &g)), ["ki", "taːb"].map(|s| s.replace('ː', "")));
+    // the article's alif falls silent after a vowel and its lam closes the note before
+    assert_eq!(sung(&lyrics_to_syllables("فِي الْبَيْتْ", &g)), ["fil", "bajt"]);
+    // before a sun letter it is that letter, doubled across the notes
+    assert_eq!(sung(&lyrics_to_syllables("فِي الشَّمْسْ", &g)), ["fiʃ", "ʃams"]);
+    // each note shows its letters, the marks with them
+    let texts: String = lyrics_to_syllables("فِي الشَّمْسْ", &g).iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(texts, "فِيالشَّمْسْ");
+}
+
+#[test]
+fn every_latin_language_routes_arabic_lyrics() {
+    let g = EnglishG2P::new();
+    let zh = MandarinLexicon::new();
+    for lang in [Lang::En, Lang::Tr, Lang::Es, Lang::Fi, Lang::Ar] {
+        assert_eq!(sung(&lyrics_in("سَلَامْ", &g, &zh, lang)), ["sa", "lam"], "{lang:?}");
+    }
+}
+
+#[test]
+fn the_demo_song_has_a_note_per_syllable() {
+    let g = EnglishG2P::new();
+    let song = DEMO_SONGS.iter().find(|s| arabic::contains_arabic(s.lyrics)).expect("an Arabic demo song");
+    assert_eq!(lyrics_to_syllables(song.lyrics, &g).len(), song.notes.len());
+}
+
+#[test]
+fn emphatics_darken_the_a_and_plan() {
+    let p = phrases("صَبَاحُ الْخَيْرْ", Lang::En);
+    let segs = &p[0].segments;
+    assert_eq!(segs[0].ipa, "sˤ");
+    assert_eq!(segs[1].ipa, "ɑ");
+    // and the planner voices every sound the reader writes (nothing skipped)
+    let plan = plan_utterance(segs, &PlanOptions { body: BodyMix::MALE, ..Default::default() });
+    let planned: Vec<&str> = plan.segments.iter().map(|s| s.ipa.as_str()).filter(|s| *s != "_").collect();
+    for s in segs {
+        assert!(planned.contains(&s.ipa.as_str()), "{} not planned: {planned:?}", s.ipa);
+    }
+}
+
+#[test]
+fn long_vowels_are_about_twice_short_ones() {
+    let p = phrases("كَتَبَ كَاتِبٌ", Lang::En);
+    let plan = plan_utterance(&p[0].segments, &PlanOptions { body: BodyMix::MALE, ..Default::default() });
+    let vowels: Vec<f64> = plan.segments.iter().filter(|s| s.kind == "vowel").map(|s| s.t1 - s.t0).collect();
+    // ka-ta-ba, then kaa-ti-b (pausal): the long aa against the short a's
+    let short = vowels[1];
+    let long = vowels[3];
+    assert!(long > 1.6 * short, "long {long:.3} short {short:.3} ({vowels:?})");
+}
+
+#[test]
+fn numbers_are_read_out() {
+    let p = phrases("عِنْدِي ٣ كُتُبْ", Lang::En);
+    assert!(p[0].words.iter().any(|w| w == "ثلاثة"), "{:?}", p[0].words);
+}

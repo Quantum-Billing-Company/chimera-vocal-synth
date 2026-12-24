@@ -129,6 +129,9 @@ async function fetchGzText(url: string): Promise<string> {
   return new TextDecoder().decode(bytes);
 }
 
+/** Arabic letters, which the Arabic front end reads whatever language is chosen. */
+export const hasArabic = (text: string): boolean => /[\u0621-\u063a\u0641-\u064a\u0671\u06a9\u06cc]/u.test(text);
+
 /** Han characters, which the Mandarin front end reads once its lexicon is loaded. */
 export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(text);
 

@@ -213,9 +213,10 @@ export interface Plan {
 }
 
 /** The language Latin-script words are read in: their script can't tell English, Turkish, Spanish
- *  and Finnish apart, so the player chooses (Rust's `syllables::Lang`). Hangul and Cyrillic go to
- *  their own front ends. */
-export type Lang = "en" | "tr" | "es" | "fi";
+ *  and Finnish apart, so the player chooses (Rust's `syllables::Lang`). Hangul, Cyrillic and Arabic
+ *  go to their own front ends; choosing Arabic ("ar") reads Latin words as English and offers
+ *  Arabic examples. */
+export type Lang = "en" | "tr" | "es" | "fi" | "ar";
 
 export interface Phrase {
   segments: Segment[];

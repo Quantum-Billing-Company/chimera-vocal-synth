@@ -308,6 +308,21 @@ pub fn turkish(ctx: &Ctx, a: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Arabic text (with or without its marks) through the Arabic reader and the phrase planner, the
+/// marks a plain text leaves out predicted. `render arabic <out> ["مرحبا بكم."] [body]`
+pub fn arabic(ctx: &Ctx, a: &[String]) -> Result<(), String> {
+    let name = arg(a, 0, "out/arabic");
+    let text = arg(a, 1, "مرحبا بكم في هذا العالم الجميل.");
+    let body_name = arg(a, 2, "male");
+    let s = say_phrases(&chimera::phonetics::speak::to_phrases(text, chimera::phonetics::syllables::Lang::En, &g2p()?, &chimera::phonetics::spanish::SpanishG2P::new(), &MandarinLexicon::new()), body_name, false, Lang::En)?;
+    println!("{}", chimera::phonetics::arabic::prepare(text, chimera::phonetics::arabic::Pausal::All));
+    println!("{}", s.shown);
+    let file = wav_name(name);
+    ctx.write_wav(&file, &s.out)?;
+    println!("wrote {file}  {} s", fixed(s.out.len() as f64 / FS, 2));
+    Ok(())
+}
+
 /// Mandarin text (Han characters or toned pinyin) through its front end and the phrase planner,
 /// its tones drawn as pitch. `render mandarin <out> ["你好。"] [body]`
 pub fn mandarin(ctx: &Ctx, a: &[String]) -> Result<(), String> {
