@@ -49,21 +49,22 @@ the Quantum-Billing-Company/public repo's `chimera/` folder; build it with
 
 ## The diacritizer
 
-A two-layer bidirectional LSTM over characters, 566 thousand weights stored as 8-bit integers
-(`arabic_diacritizer.bin`, 587 KB, built into the engine so the app, the CLI and the plugin all
+A two-layer bidirectional LSTM over characters, 1.24 million weights stored as 8-bit integers
+(`arabic_diacritizer.bin`, 1.27 MB, built into the engine so the app, the CLI and the plugin all
 have it). For each letter it picks one of 15 classes: nothing, a vowel, sukun, tanween, or shadda
 with one of those. It runs when a text is read, off the audio thread.
 
 It was trained on the cleaned Tashkeela benchmark of Fadel et al. (2019, MIT), about 2.3 million
-words of mostly classical text, then on 1,269 modern sentences (FLEURS, CC BY 4.0) voweled by
-CATT, a much larger open diacritizer (Abjad AI, Apache 2.0). Everything to rebuild it is in
+words of mostly classical text, together with 1,269 modern sentences (FLEURS, CC BY 4.0) voweled
+by CATT, a much larger open diacritizer (Abjad AI, Apache 2.0). Everything to rebuild it is in
 [tools/arabic-diacritizer/](../tools/arabic-diacritizer/): the data, the scripts, the exact recipe
 ([RECIPE.md](../tools/arabic-diacritizer/RECIPE.md)) and the checkpoint.
 
 | Letters given the wrong mark, case endings included | Tashkeela test | WikiNews (modern news, voweled by people) | of which case endings |
 |---|---|---|---|
 | first model | 3.7% | 13.7% | 22.6% |
-| with the modern sentences (as shipped) | 3.8% | 10.2% | 20.3% |
+| with the modern sentences | 3.8% | 10.2% | 20.3% |
+| a wider model, trained on both from the start (as shipped) | 3.3% | 8.9% | 19.3% |
 | CATT (21.6 MB, too big for the page; for comparison) | | 6.3% | 16.0% |
 
 Case endings (إعراب) are still its commonest error, and it still leans classical (العالم as

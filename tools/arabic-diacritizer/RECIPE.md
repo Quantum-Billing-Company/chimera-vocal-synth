@@ -34,7 +34,7 @@ mostly classical text. The files are stored unchanged, compressed with `xz -9`.
 ### Modern text (CATT-voweled FLEURS)
 
 Tashkeela is classical, and on modern news the run3 model got 13.7% of letters wrong. So the
-shipped model is run3 taught a little modern text: the 1,419 distinct Arabic sentences of Google's
+shipped model also learns from a little modern text: the 1,419 distinct Arabic sentences of Google's
 FLEURS (`ar_eg` train and dev transcripts, from Wikipedia-style FLoRes text; CC BY 4.0,
 huggingface.co/datasets/google/fleurs), voweled by CATT's encoder-only model (Abjad AI,
 Apache 2.0; the int8 ONNX export at huggingface.co/TigreGotico/catt-diacritizer) with
@@ -59,17 +59,16 @@ train (`fleurs-catt.txt`). These marks are CATT's guesses, not a person's.
 
 ```sh
 pip install torch          # 2.16.0 was used, on CPU
-python3 tools/arabic-diacritizer/train.py --out runs/run3 --hidden 128 --epochs 6 --seed 7
 xz -dk tools/arabic-diacritizer/data/fleurs-catt.txt.xz
-python3 tools/arabic-diacritizer/train.py --out runs/ft1 --hidden 128 --epochs 2 --seed 7 \
-  --init runs/run3/best.pt --max-lr 1e-3 \
-  --extra tools/arabic-diacritizer/data/fleurs-catt.txt --extra-repeat 10
-python3 tools/arabic-diacritizer/export.py runs/ft1/best.pt \
+python3 tools/arabic-diacritizer/train.py --out runs/run5 --hidden 192 --epochs 8 --seed 7 \
+  --extra tools/arabic-diacritizer/data/fleurs-catt.txt --extra-repeat 10 --max-minutes 200
+python3 tools/arabic-diacritizer/export.py runs/run5/best.pt \
   crates/chimera/src/phonetics/arabic_diacritizer.bin --data tools/arabic-diacritizer/data
 ```
 
-ft1 starts from run3's weights and sees Tashkeela once and the FLEURS lines ten times per epoch,
-for two epochs, its learning rate peaking at 1e-3.
+run5 sees Tashkeela's training split once and the FLEURS lines ten times per epoch. ft1, shipped
+before it, was run3 trained two more epochs on the same mix (`--init runs/run3/best.pt --epochs 2
+--max-lr 1e-3`).
 
 - Lines cut at spaces into pieces of at most 200 characters; batches of 64 pieces of similar
   length, shuffled by batch, seed 7 (Python's `random` and PyTorch's).
@@ -90,11 +89,14 @@ Diacritic error rate (DER): the share of letters given the wrong class, case end
 | run1 | 96 | 326,735 | 6 | 4.18% | 4.23% | 342,388 bytes |
 | run2 | 128 | 566,287 | 12 planned | stopped after 1 epoch (8.74%): too slow beside other jobs, restarted as run3 | | |
 | run3 | 128 | 566,287 | 6 | 3.60% | 3.70% | 587,060 bytes |
-| ft1 (shipped) | 128 | 566,287 | run3 + 2 | 3.70% | 3.80% | 587,060 bytes |
+| ft1 | 128 | 566,287 | run3 + 2 | 3.70% | 3.80% | 587,060 bytes |
 | ft2 | 128 | 566,287 | ft1 + 1 | 3.75% | | 200,000 more Tashkeela lines from CATT's data (`catt_sample.py`) and the FLEURS lines 20 times: no better on modern text, not shipped |
+| run5 (shipped) | 192 | 1,241,999 | 8 | 3.29% | 3.32% | 1,273,012 bytes |
 
 Validation error by epoch, run1: 7.87, 5.76, 5.09, 4.52, 4.23, 4.18%; run3: 6.98, 5.08, 4.36,
-3.95, 3.65, 3.60%; ft1: 3.85, 3.70%. `checkpoints/best.pt` is ft1's.
+3.95, 3.65, 3.60%; ft1: 3.85, 3.70%; run5: 6.93, 5.36, 4.52, 4.00, 3.61, 3.37, 3.29, 3.29%.
+`checkpoints/best.pt` is run5's. On four CPU cores a run5 epoch takes about 8 minutes with nothing
+else running.
 
 ### On modern text
 
@@ -108,14 +110,15 @@ alike. Float checkpoints; CATT is the int8 ONNX encoder-only model, 21.6 MB.
 | Model | CATT benchmark DER / without case endings | WikiNews DER / without case endings | 30 sentences DER | WikiNews word errors |
 |---|---|---|---|---|
 | run3 | 18.3% / 16.9% | 13.7% / 11.4% | 11.7% | 40.8% |
-| ft1 (shipped) | 14.8% / 13.8% | 10.2% / 7.6% | 10.5% | 34.0% |
+| ft1 | 14.8% / 13.8% | 10.2% / 7.6% | 10.5% | 34.0% |
 | ft2 | 15.5% / 14.0% | 9.9% / 7.3% | 9.9% | 32.8% |
+| run5 (shipped) | 14.0% / 13.0% | 8.9% / 6.2% | 9.9% | 30.4% |
 | CATT-EO (int8) | 10.7% / 10.5% | 6.3% / 3.7% | 5.3% | 22.7% |
 
 CATT's own training text (`dataset.zip`, 1.74 million lines) is mostly Tashkeela too, so its lead
 is its size (a transformer of about 20 million weights) more than its data: 200,000 more of those
 lines did nothing for ft2 on modern text, where 1,269 modern lines had cut WikiNews errors by a
-quarter. More modern voweled text, CATT-voweled, is the next step; a 21.6 MB model is too big to
+quarter, and a wider LSTM (run5, twice the weights) cut them by another eighth. More modern voweled text, CATT-voweled, is the next step; a 21.6 MB model is too big to
 load with the page.
 
 Through the voice: the 20 speech sentences typed with no marks at all, rendered and read back by
