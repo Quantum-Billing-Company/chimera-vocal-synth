@@ -135,3 +135,12 @@ fn numbers_are_read_out() {
     let p = phrases("عِنْدِي ٣ كُتُبْ", Lang::En);
     assert!(p[0].words.iter().any(|w| w == "ثلاثة"), "{:?}", p[0].words);
 }
+
+#[test]
+fn impossible_predicted_marks_are_dropped() {
+    // the model once wrote تَسْكُّنُ (a doubled consonant after one with no vowel) and صَدِيقِيّْ (a
+    // final ي doubled after its kasra)
+    assert!(!arabic::prepare("تسكن", Pausal::None).contains("سْكّ"));
+    let p = arabic::prepare("يا صديقي", Pausal::All);
+    assert!(p.ends_with("قِي") || !p.contains("يّ"), "{p}");
+}

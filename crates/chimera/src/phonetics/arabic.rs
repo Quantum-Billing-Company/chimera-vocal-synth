@@ -225,6 +225,25 @@ fn fill_marks(chars: &mut [Ch]) {
         }
         start = end + 1;
     }
+    no_shadda_after_sukun(chars);
+}
+
+/// A doubled consonant can't follow a consonant with no vowel (CVC + CC): where the model wrote one
+/// (تَسْكُّنُ), its shadda goes; before a sun letter it is the article's lam whose sukun goes instead.
+fn no_shadda_after_sukun(chars: &mut [Ch]) {
+    for i in 1..chars.len() {
+        if !chars[i].predicted || !chars[i].marks.contains(SHADDA) || !chars[i - 1].marks.contains(SUKUN) {
+            continue;
+        }
+        let article_lam = chars[i - 1].c == '\u{644}' && i >= 2 && matches!(chars[i - 2].c, '\u{627}' | '\u{671}');
+        if article_lam && sun(chars[i].c) {
+            if chars[i - 1].predicted {
+                chars[i - 1].marks = chars[i - 1].marks.replace(SUKUN, "");
+            }
+        } else {
+            chars[i].marks = chars[i].marks.replace(SHADDA, "");
+        }
+    }
 }
 
 /// Phrase-ending punctuation (Arabic and Latin).
@@ -258,6 +277,15 @@ fn pausal_word_end(chars: &mut [Ch], last: usize, which: Pausal) {
             chars[last - 1].marks = chars[last - 1].marks.replace(FATHATAN, &FATHA.to_string());
         }
         return;
+    }
+    // a final ي or و after its own short vowel is a long vowel at a pause: a predicted shadda on it
+    // (صَدِيقِيّ) would say -ijj
+    if (c == '\u{64A}' || c == '\u{648}') && chars[last].predicted && last > 0 {
+        let short = if c == '\u{64A}' { KASRA } else { DAMMA };
+        if chars[last - 1].marks.contains(short) {
+            chars[last].marks.clear();
+            return;
+        }
     }
     let ch = &mut chars[last];
     if which == Pausal::Predicted && !ch.predicted {
