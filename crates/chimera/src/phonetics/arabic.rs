@@ -800,8 +800,9 @@ pub fn word_segments(word: &str, ctx: Context) -> Vec<Segment> {
         }
         // the trill needs time for its taps to be heard (else ر is heard as ل), and the
         // interdentals for their weak friction (else ذ is heard as ت): 28.1% → 25.8% word errors
-        // with the slower pace, held-out 38.4% → 33.7%
-        let extra = match p.ipa { "r" => 1.4, "ð" | "θ" | "ðˤ" => 1.3, _ => 1.0 };
+        // with the slower pace, held-out 38.4% → 33.7%. Longer closures on د and ض then gave
+        // 23.6% and 32.6% (ض itself is still the weakest letter: its release is heard as ر)
+        let extra = match p.ipa { "r" => 1.4, "ð" | "θ" | "ðˤ" => 1.3, "dˤ" => 1.4, "d" => 1.2, _ => 1.0 };
         seg.length = seg.length.map(|l| l * extra);
         // Arabic's plain voiceless stops are aspirated (t, k: as in English); its emphatic ṭ and q
         // are not
