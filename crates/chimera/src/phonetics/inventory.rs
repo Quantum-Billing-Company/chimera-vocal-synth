@@ -212,6 +212,9 @@ fn base() -> Vec<PhonemeDef> {
         c("ʁ", "voiced uvular fricative", M::Fricative, Voiced, "uvular", t(&[(TbX, 1.55), (TbY, 7.6)]), &BODY, 0.09).cal(0.22, TbY),
         c("ħ", "voiceless pharyngeal fricative", M::Fricative, Voiceless, "pharyngeal", t(&[(Root, -0.95), (TbX, 1.3), (TbY, 6.2)]), &[Root, TbX, TbY], 0.12).cal(0.25, TbX),
         c("ʕ", "voiced pharyngeal fricative", M::Fricative, Voiced, "pharyngeal", t(&[(Root, -0.95), (TbX, 1.3), (TbY, 6.2)]), &[Root, TbX, TbY], 0.09).cal(0.3, TbX),
+        // Arabic ع as speakers mostly say it: a pharyngeal approximant (the root drawn back, no
+        // frication), not the fricative above
+        c("ʕ̞", "pharyngeal approximant", M::Approximant, Voiced, "pharyngeal", t(&[(Root, -0.95), (TbX, 1.4), (TbY, 6.0), (Larynx, 0.3)]), &[Root, TbX, TbY, Larynx], 0.07),
         c("h", "voiceless glottal fricative", M::Glottal, Voiceless, "glottal", t(NONE), &[], 0.09).glot(Glottal::Open),
         c("ɦ", "voiced glottal fricative", M::Glottal, Voiced, "glottal", t(NONE), &[], 0.08).glot(Glottal::Breathy),
         c("ɬ", "voiceless lateral fricative", M::Fricative, Voiceless, "alveolar", tg(ALV_STOP, &[(Lateral, 0.35)]), &[TtX, TtY, Lateral], 0.12),

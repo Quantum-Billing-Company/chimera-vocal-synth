@@ -29,8 +29,9 @@ fn speak_reads_arabic_whatever_chip_is_lit() {
         let p = phrases("اَلسَّلَامُ عَلَيْكُمْ.", lang);
         assert_eq!(p.len(), 1, "{lang:?}");
         // the article before a sun letter: its lam silent, the s long; pausal at the phrase's end
-        assert_eq!(ipa(&p[0].segments), "ʔ a s a l a m u ʕ a l a j k u m", "{lang:?}");
-        assert_eq!(p[0].segments[2].length, Some(1.8));
+        // the phrase starts on its vowel (no glottal stop from silence); ع is the approximant [ʕ̞]
+        assert_eq!(ipa(&p[0].segments), "a s a l̪ a m u ʕ̞ a l̪ a j k u m", "{lang:?}");
+        assert!((p[0].segments[1].length.unwrap() - 1.8 * 1.25).abs() < 1e-9);
         assert_eq!(p[0].words, ["السلام", "عليكم"]);
     }
 }
@@ -80,7 +81,7 @@ fn sung_syllables_are_cv_and_split_a_doubled_consonant() {
     assert_eq!(sung(&lyrics_to_syllables("مُحَمَّدْ", &g)), ["mu", "ħam", "mad"]);
     assert_eq!(sung(&lyrics_to_syllables("كِتَابْ", &g)), ["ki", "taːb"].map(|s| s.replace('ː', "")));
     // the article's alif falls silent after a vowel and its lam closes the note before
-    assert_eq!(sung(&lyrics_to_syllables("فِي الْبَيْتْ", &g)), ["fil", "bajt"]);
+    assert_eq!(sung(&lyrics_to_syllables("فِي الْبَيْتْ", &g)), ["fil̪", "bajt"]);
     // before a sun letter it is that letter, doubled across the notes
     assert_eq!(sung(&lyrics_to_syllables("فِي الشَّمْسْ", &g)), ["fiʃ", "ʃams"]);
     // each note shows its letters, the marks with them
@@ -93,7 +94,7 @@ fn every_latin_language_routes_arabic_lyrics() {
     let g = EnglishG2P::new();
     let zh = MandarinLexicon::new();
     for lang in [Lang::En, Lang::Tr, Lang::Es, Lang::Fi, Lang::Ar] {
-        assert_eq!(sung(&lyrics_in("سَلَامْ", &g, &zh, lang)), ["sa", "lam"], "{lang:?}");
+        assert_eq!(sung(&lyrics_in("سَلَامْ", &g, &zh, lang)), ["sa", "l̪am"], "{lang:?}");
     }
 }
 
@@ -150,14 +151,14 @@ fn a_helping_vowel_before_hamzat_al_wasl() {
     // two consonants can't meet across words: min takes a, -um takes u, the rest i, and the wasl
     // then falls silent (no glottal stop)
     let said = |t: &str| ipa(&phrases(t, Lang::En)[0].segments);
-    assert_eq!(said("مِنْ الْبَيْتِ هُنَا"), "m i n a l b a j t i h u n a");
-    assert_eq!(said("عَلَيْكُمْ السَّلَامُ يَا"), "ʕ a l a j k u m u s a l a m u j a");
-    assert_eq!(said("قُمْ اللَّيْلَ كُلَّهُ"), "q u m i l a j l a k u l a h");
+    assert_eq!(said("مِنْ الْبَيْتِ هُنَا"), "m i n a l̪ b a j t i h u n a");
+    assert_eq!(said("عَلَيْكُمْ السَّلَامُ يَا"), "ʕ̞ a l̪ a j k u m u s a l̪ a m u j a");
+    assert_eq!(said("قُمْ اللَّيْلَ كُلَّهُ"), "q u m i l̪ a j l̪ a k u l̪ a h");
 }
 
 #[test]
 fn a_bare_long_vowel_in_voweled_text_stays_long() {
     // the model had put a fatha on the ي of أُغَنِّي and sung "ni-ya"
     let g = EnglishG2P::new();
-    assert_eq!(sung(&lyrics_to_syllables("أُغَنِّي لَكَ", &g)), ["ʔu", "ʁɑn", "ni", "la", "ka"]);
+    assert_eq!(sung(&lyrics_to_syllables("أُغَنِّي لَكَ", &g)), ["u", "ʁɑn", "ni", "l̪a", "ka"]);
 }

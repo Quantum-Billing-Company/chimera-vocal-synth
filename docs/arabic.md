@@ -26,9 +26,9 @@ Standard Arabic (MSA, الفصحى); no dialect yet.
 
 | | |
 |---|---|
-| Consonants | ء أ إ ؤ ئ [ʔ], ث [θ], ج [dʒ], ح [ħ], خ [χ], ذ [ð], ر a trill [r], ش [ʃ], ع [ʕ], غ [ʁ], ق [q] |
+| Consonants | ء أ إ ؤ ئ [ʔ] (not at a phrase's start, where the voice's own soft onset says it), ث [θ], ج [dʒ], ح [ħ], خ [x], ذ [ð], ر a trill [r], ش [ʃ], ع the pharyngeal approximant [ʕ̞] (a new sound: the root drawn back, no frication), غ [ʁ], ق [q], ل a clear [l̪], ه [h], voiced [ɦ] between vowels |
 | Emphatics | ص ض ط ظ are new sounds, [sˤ dˤ tˤ ðˤ]: the plain consonant with a second, pharyngeal gesture (the tongue body low and back, the root retracted). The fricatives' constrictions are calibrated like the rest (`chimera calibrate consonants`) |
-| Vowels | short a i u; long aː iː uː (ا و ي ى after their short vowel); the diphthongs aw aj. In speech each has Arabic lengths (a short vowel about half a long one) |
+| Vowels | short a i u; long aː iː uː (ا و ي ى after their short vowel); the diphthongs aw aj. In speech each has Arabic lengths (a short vowel about half a long one), and every sound is said a quarter longer than the duration rules give: a careful reading pace, about 4.3 syllables a second |
 | Tafkhim | a beside an emphatic is the back [ɑ̠] (F2 1150 Hz against plain a's 1470 in the male voice, about what speakers show); beside q, χ, ʁ, r or الله's dark l it is [ɑ]; a short i beside an emphatic is [ɪ] |
 | Shadda | a doubled consonant: in speech one consonant 1.8 times as long, in song split across two notes |
 | The article | ال: its lam silent before a sun letter, which is doubled (الشَّمْس ash-shams); said before a moon letter (الْقَمَر al-qamar); also after و ف ب ك and as لل |

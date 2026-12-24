@@ -425,7 +425,7 @@ fn consonant(c: char) -> Option<&'static str> {
         'ث' => "θ",
         'ج' => "dʒ",
         'ح' => "ħ",
-        'خ' => "χ",
+        'خ' => "x",
         'د' => "d",
         'ذ' => "ð",
         // a trill: as a tap [ɾ] the recogniser heard it as d or t (خير as خيد, شكرا as شكتا)
@@ -437,12 +437,12 @@ fn consonant(c: char) -> Option<&'static str> {
         'ض' => "dˤ",
         'ط' => "tˤ",
         'ظ' => "ðˤ",
-        'ع' => "ʕ",
+        'ع' => "ʕ̞",
         'غ' => "ʁ",
         'ف' => "f",
         'ق' => "q",
         'ك' => "k",
-        'ل' => "l",
+        'ل' => "l̪",
         'م' => "m",
         'ن' => "n",
         'ه' => "h",
@@ -454,7 +454,7 @@ fn consonant(c: char) -> Option<&'static str> {
 
 /// Consonants that darken an a beside them to [ɑ] (tafkhim).
 fn emphatic(ipa: &str) -> bool {
-    matches!(ipa, "tˤ" | "dˤ" | "sˤ" | "ðˤ" | "q" | "χ" | "ʁ" | "ɫ")
+    matches!(ipa, "tˤ" | "dˤ" | "sˤ" | "ðˤ" | "q" | "χ" | "x" | "ʁ" | "ɫ")
 }
 fn pharyngealised(ipa: &str) -> bool {
     matches!(ipa, "tˤ" | "dˤ" | "sˤ" | "ðˤ")
@@ -640,7 +640,7 @@ fn phones(word: &[char], ctx: Context) -> Vec<Phone> {
                 k += 1;
                 continue;
             }
-            out.push(Phone::c("l", at));
+            out.push(Phone::c("l̪", at));
             k += 1;
             continue;
         }
@@ -648,6 +648,12 @@ fn phones(word: &[char], ctx: Context) -> Vec<Phone> {
         k += 1;
     }
     tafkhim(&mut out);
+    // ه between vowels is voiced, as speakers say it ([ɦ]): the voiceless [h] there was heard as ح
+    for i in 1..out.len().saturating_sub(1) {
+        if out[i].ipa == "h" && is_vowel_ipa(out[i - 1].ipa) && is_vowel_ipa(out[i + 1].ipa) {
+            out[i].ipa = "ɦ";
+        }
+    }
     out
 }
 
@@ -765,6 +771,11 @@ fn stressed_vowel(ph: &[Phone]) -> Option<usize> {
     Some(vs[k])
 }
 
+/// How much longer every Arabic sound is said than the duration rules give it: a careful reading
+/// pace (about 4.3 syllables a second, where the rules gave 5.3). The recogniser's word errors on
+/// 20 MSA sentences fell from 43% to 35% (Whisper medium); the Rate slider still speeds it up.
+const PACE: f64 = 1.25;
+
 /// A prepared word → segments for speech: a doubled consonant is one long consonant, each vowel
 /// carries Arabic lengths and the word's stress.
 pub fn word_segments(word: &str, ctx: Context) -> Vec<Segment> {
@@ -776,14 +787,14 @@ pub fn word_segments(word: &str, ctx: Context) -> Vec<Segment> {
     while i < ph.len() {
         let p = &ph[i];
         if is_vowel_ipa(p.ipa) {
-            out.push(Segment { stress: Some(u8::from(stress == Some(i))), inherent_ms: Some(vowel_ms(p.ipa, p.long)), ..Segment::new(p.ipa) });
+            out.push(Segment { stress: Some(u8::from(stress == Some(i))), inherent_ms: Some(vowel_ms(p.ipa, p.long)), length: Some(PACE), ..Segment::new(p.ipa) });
             i += 1;
             continue;
         }
         let doubled = ph.get(i + 1).is_some_and(|q| q.ipa == p.ipa);
-        let mut seg = Segment::new(p.ipa);
+        let mut seg = Segment { length: Some(PACE), ..Segment::new(p.ipa) };
         if doubled {
-            seg.length = Some(1.8);
+            seg.length = Some(1.8 * PACE);
             i += 1;
         }
         // Arabic's voiceless stops are lightly aspirated; its voiced ones voiced throughout
@@ -862,6 +873,13 @@ impl FrontEnd for Arabic {
 /// consonants: the first closes the note before, as it is said (fiš-šams), when that note is an
 /// Arabic word's in the same phrase.
 pub fn link_wasl(syls: &mut [Syllable]) {
+    // a phrase's first note starting on a hamza starts on the vowel, as speech does (see `phrase`)
+    for i in 0..syls.len() {
+        let first = i == 0 || syls[i - 1].phrase_end;
+        if first && syls[i].text.chars().any(is_letter) && syls[i].onset.len() == 1 && syls[i].onset[0].ipa == "ʔ" {
+            syls[i].onset.clear();
+        }
+    }
     for i in 1..syls.len() {
         if syls[i].onset.len() < 2 || !syls[i].text.chars().any(is_letter) {
             continue;
@@ -963,6 +981,11 @@ fn phrase(text: &str, other: &impl Fn(&str) -> (Vec<Segment>, Vec<String>)) -> O
         }
     }
     flush(&mut run, &mut segments, &mut words);
+    // a phrase-initial hamza is the voice's own soft start: a glottal stop from silence was heard
+    // as a b or w before the word (أَشْرَبُ as بأشرب)
+    if segments.first().is_some_and(|s| s.ipa == "ʔ") {
+        segments.remove(0);
+    }
     (!segments.is_empty()).then_some((segments, words))
 }
 
@@ -1065,25 +1088,25 @@ mod tests {
         assert_eq!(ipa("كَتَبَ"), "kataba");
         assert_eq!(ipa("كِتَابٌ"), "kitaːbun");
         assert_eq!(ipa("مُحَمَّدٌ"), "muħammadun");
-        assert_eq!(ipa("يَقُولُونَ"), "jɑquːluːna");
+        assert_eq!(ipa("يَقُولُونَ"), "jɑquːl̪uːna");
         assert_eq!(ipa("بَيْتٌ"), "bajtun");
         assert_eq!(ipa("يَوْمٌ"), "jawmun");
     }
 
     #[test]
     fn the_article_and_sun_letters() {
-        assert_eq!(ipa("الْقَمَرُ"), "ʔalqɑmɑru");
+        assert_eq!(ipa("الْقَمَرُ"), "ʔal̪qɑmɑru");
         assert_eq!(ipa("الشَّمْسُ"), "ʔaʃʃamsu");
         let cs: Vec<char> = "الشَّمْسُ".chars().collect();
         let after: String = phones(&cs, Context { after_vowel: true }).iter().map(|p| p.ipa).collect();
         assert_eq!(after, "ʃʃamsu");
-        assert_eq!(ipa("وَالْكِتَابُ"), "walkitaːbu");
+        assert_eq!(ipa("وَالْكِتَابُ"), "wal̪kitaːbu");
     }
 
     #[test]
     fn emphatics_darken_a() {
         assert_eq!(ipa("صَبَاحٌ"), "sˤɑ̠baːħun");
-        assert_eq!(ipa("طَالِبٌ"), "tˤɑ̠ːlibun");
+        assert_eq!(ipa("طَالِبٌ"), "tˤɑ̠ːl̪ibun");
     }
 
     #[test]
