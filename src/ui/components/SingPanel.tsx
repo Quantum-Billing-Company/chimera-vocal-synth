@@ -58,6 +58,7 @@ function Lyrics() {
         onChange={(e) => setLyrics(e.target.value)}
         onKeyDown={(e) => e.stopPropagation()}
         rows={Math.min(4, lyrics.split("\n").length)}
+        dir="auto"
         lang={lang}
         aria-label="Lyrics to sing"
         placeholder="Type the words to sing"

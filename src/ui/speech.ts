@@ -5,7 +5,7 @@
 import { create } from "zustand";
 import { inPlugin } from "../audio/pluginBridge.ts";
 import type { BodyMix } from "../wasm/types.ts";
-import { EnglishG2P, MandarinLexicon, hasHan, isMandarinText, speakPhrases as readText, type DialectPreset, type Lang, type Phrase } from "../wasm/engine.ts";
+import { EnglishG2P, MandarinLexicon, hasArabic, hasHan, isMandarinText, speakPhrases as readText, type DialectPreset, type Lang, type Phrase } from "../wasm/engine.ts";
 import { tokenizeIpa } from "../wasm/engine.ts";
 import { planPhrases, type Plan, type Segment } from "../wasm/engine.ts";
 import { engine } from "../audio/AudioEngine.ts";
@@ -117,13 +117,15 @@ export async function speakText(text: string, o: { ipa: boolean; lang?: Lang; di
     mandarin = isMandarinText(text, lang);
     // the dictionary unavailable, the letter-to-sound rules still work; the lexicon unavailable,
     // Han characters aren't said
-    await Promise.all([lang === "en" || mandarin ? g2p.load().catch(() => {}) : null, mandarin && hasHan(text) ? zh.load().catch(() => {}) : null]);
+    const english = lang === "en" || (lang === "ar" && /[A-Za-z]/.test(text));
+    await Promise.all([english || mandarin ? g2p.load().catch(() => {}) : null, mandarin && hasHan(text) ? zh.load().catch(() => {}) : null]);
     // stopped or replaced while the dictionaries loaded (the first time, a download)
     if (token !== speakToken) return null;
     phrases = readText(text, lang, o.dialect);
   }
   if (!phrases.length) return null;
-  return speakPhrases(phrases, { ...o, englishSpeech: o.ipa || (!mandarin && lang === "en"), lang });
+  // Arabic text is not English speech (its Latin words carry English's rules on their own segments)
+  return speakPhrases(phrases, { ...o, englishSpeech: o.ipa || (!mandarin && lang === "en" && !hasArabic(text)), lang });
 }
 
 /** The player stops speech (Stop, the tab, the body): what is being said, and text still waiting. */
