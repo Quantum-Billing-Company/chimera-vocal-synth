@@ -18,6 +18,10 @@ the Quantum-Billing-Company/public repo's `chimera/` folder; build it with
   سُكُون, شَدَّة, تَنْوِين, and the dagger alif (هٰذَا). This is the way to say a word your way.
 - **Without marks**, or with some, a small model predicts the missing ones from the whole line
   (below). Marks you type are kept; the model fills only the letters that have none.
+- **تشكيل**, beside the other buttons in Speak and Sing when the box holds Arabic, puts the
+  model's marks into the box, so you can see them and fix any before playing. It changes no
+  letter and keeps every mark you typed; reading the filled text says what reading the bare text
+  did.
 - A handful of words spelt without a long vowel they say (هذا, ذلك, لكن, الله, الرحمن, هؤلاء…)
   come from a short list when typed bare.
 - Arabic punctuation parts phrases (، ؛ ؟), and ؟ asks a question. Numbers (Western or
