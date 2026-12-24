@@ -1,6 +1,6 @@
 //! Arabic diacritization: the short-vowel marks (tashkeel) a plain Arabic text leaves out,
 //! predicted letter by letter by a small character model (a two-layer bidirectional LSTM, about
-//! 330 thousand weights stored as 8-bit integers in `arabic_diacritizer.bin`).
+//! 566 thousand weights stored as 8-bit integers in `arabic_diacritizer.bin`).
 //!
 //! The model, its training data, recipe and checkpoints are in `tools/arabic-diacritizer/`
 //! (`RECIPE.md`); `export.py` writes the file this reads. It runs off the audio thread, when a text

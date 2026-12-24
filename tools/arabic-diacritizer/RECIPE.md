@@ -42,8 +42,8 @@ mostly classical text. The files are stored unchanged, compressed with `xz -9`.
 
 ```sh
 pip install torch          # 2.16.0 was used, on CPU
-python3 tools/arabic-diacritizer/train.py --out runs/run1 --hidden 96 --epochs 6 --seed 7
-python3 tools/arabic-diacritizer/export.py runs/run1/best.pt \
+python3 tools/arabic-diacritizer/train.py --out runs/run3 --hidden 128 --epochs 6 --seed 7
+python3 tools/arabic-diacritizer/export.py runs/run3/best.pt \
   crates/chimera/src/phonetics/arabic_diacritizer.bin --data tools/arabic-diacritizer/data
 ```
 
@@ -55,7 +55,7 @@ python3 tools/arabic-diacritizer/export.py runs/run1/best.pt \
 - **Export:** every matrix quantized to int8 with one scale per row (symmetric); biases (the
   LSTM's two summed) stay f32. `export.py` re-scores the quantized model on the test split.
 
-Training on four CPU cores takes 3-8 minutes an epoch for the hidden-96 model, depending on load.
+On four CPU cores an epoch takes about 5.5 minutes for the hidden-128 model with nothing else running (3-8 for hidden 96, depending on load).
 
 ## Results
 
@@ -63,9 +63,17 @@ Diacritic error rate (DER): the share of letters given the wrong class, case end
 
 | Run | Hidden | Weights | Epochs | Val DER (float) | Test DER (int8) | File |
 |---|---|---|---|---|---|---|
-| run1 (shipped) | 96 | 326,735 | 6 | 4.18% | 4.23% | 342,388 bytes |
+| run1 | 96 | 326,735 | 6 | 4.18% | 4.23% | 342,388 bytes |
+| run2 | 128 | 566,287 | 12 planned | stopped after 1 epoch (8.74%): too slow beside other jobs, restarted as run3 | | |
+| run3 (shipped) | 128 | 566,287 | 6 | 3.60% | 3.70% | 587,060 bytes |
 
-The validation error by epoch for run1: 7.87, 5.76, 5.09, 4.52, 4.23, 4.18%.
+Validation error by epoch, run1: 7.87, 5.76, 5.09, 4.52, 4.23, 4.18%; run3: 6.98, 5.08, 4.36,
+3.95, 3.65, 3.60%. `checkpoints/best.pt` is run3's.
+
+Read back by Whisper small after rendering (8 MSA sentences, male and female), plain text read
+through run1 gave a word error of 61.5% and a character error of 27.5%, through run3 61.5% and
+26.9%; the same sentences typed with full tashkeel give 61.5% and 24.3%. So most of what the
+recogniser misses is the voice, not the marks.
 
 The text is mostly classical, so the model's guesses lean classical (العالم as the scholar rather
 than the world), and case endings are its commonest error. More modern, fully voweled text is the

@@ -41,15 +41,16 @@ Standard Arabic (MSA, الفصحى); no dialect yet.
 
 ## The diacritizer
 
-A two-layer bidirectional LSTM over characters, 327 thousand weights stored as 8-bit integers
-(`arabic_diacritizer.bin`, 342 KB, built into the engine so the app, the CLI and the plugin all
+A two-layer bidirectional LSTM over characters, 566 thousand weights stored as 8-bit integers
+(`arabic_diacritizer.bin`, 587 KB, built into the engine so the app, the CLI and the plugin all
 have it). For each letter it picks one of 15 classes: nothing, a vowel, sukun, tanween, or shadda
 with one of those. It runs when a text is read, off the audio thread.
 
 It was trained on the cleaned Tashkeela benchmark of Fadel et al. (2019, MIT), about 2.3 million
 words. Everything to rebuild it is in [tools/arabic-diacritizer/](../tools/arabic-diacritizer/):
 the data, the scripts, the exact recipe ([RECIPE.md](../tools/arabic-diacritizer/RECIPE.md)) and
-the checkpoint. Its error rate is in RECIPE.md.
+the checkpoint. It gives 3.7% of the test split's letters the wrong mark, case endings included
+(RECIPE.md has the runs).
 
 Most of that text is classical (fiqh, hadith, grammar), so the model leans classical: it reads
 العالم as al-ʕālim (the scholar) more readily than al-ʕālam (the world), and case endings
