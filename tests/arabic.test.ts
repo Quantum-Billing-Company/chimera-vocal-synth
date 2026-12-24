@@ -15,7 +15,8 @@ describe("Arabic", () => {
     for (const lang of ["en", "tr", "es", "fi", "ar"] as const) {
       const phrases = speakPhrases("اَلسَّلَامُ عَلَيْكُمْ؟", lang);
       expect(phrases.length).toBe(1);
-      expect(phrases[0].segments.map((s) => s.ipa).join("")).toBe("ʔasalamuʕalajkum");
+      // the phrase starts on its vowel (no glottal stop from silence); ع is the approximant ʕ̞, ل the clear l̪
+      expect(phrases[0].segments.map((s) => s.ipa).join("")).toBe("asal̪amuʕ̞al̪ajkum");
       expect(phrases[0].intonation).toBe("question");
     }
   });

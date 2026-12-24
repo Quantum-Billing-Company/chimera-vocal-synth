@@ -814,6 +814,12 @@ fn ends_in_vowel(word: &str) -> bool {
 
 // ----------------------------------------------------------------------------- singing
 
+/// A sung consonant's length, against its spoken one (the planner's default, 0.8, left n, d and r
+/// so short that the recogniser heard them as l: شكرا as شوكلا). On 20 sentences sung a syllable a
+/// note at 0.3 s, Whisper medium's word errors went 63.5% → 47.2% (at 1.1: 50.0%, at 1.4: 47.2%
+/// with more character errors).
+const SUNG_CONSONANT: f64 = 1.25;
+
 /// Arabic syllables start with one consonant (CV, CVV, CVC, CVVC, CVCC): a doubled consonant
 /// closes one note and opens the next (mu-ħam-mad).
 fn is_onset(cluster: &[Segment]) -> bool {
@@ -824,7 +830,16 @@ fn is_onset(cluster: &[Segment]) -> bool {
 fn sung(word: &str, ctx: Context) -> Vec<Syllable> {
     let cs: Vec<char> = word.chars().collect();
     let ph = phones(&cs, ctx);
-    let segs: Vec<Segment> = ph.iter().map(|p| Segment::new(p.ipa)).collect();
+    let segs: Vec<Segment> = ph
+        .iter()
+        .map(|p| {
+            let mut s = Segment::new(p.ipa);
+            if !is_vowel_ipa(p.ipa) {
+                s.dur = super::inventory::phoneme(p.ipa, crate::anatomy::human::BodyMix::MALE).map(|d| d.dur * SUNG_CONSONANT);
+            }
+            s
+        })
+        .collect();
     let parts = syllabify_with(&segs, is_onset);
     // each syllable's first sound's letter starts its text
     let mut starts: Vec<usize> = Vec::new();

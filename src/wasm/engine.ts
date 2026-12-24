@@ -88,7 +88,7 @@ export class EnglishG2P {
   }
 
   /** Load the gzipped dictionary ("word\tPHONES" lines). */
-  load(url = "/data/cmudict.txt.gz"): Promise<void> {
+  load(url = `${BASE}data/cmudict.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
     this.loading = fetchGzText(url).then(
@@ -117,6 +117,9 @@ export class EnglishG2P {
   }
 }
 
+/** Where the page is served from ("/" in dev; a subfolder when built with `--base`), for the data files in public/. */
+const BASE: string = import.meta.env?.BASE_URL ?? "/";
+
 /** Fetch a gzipped text file (servers differ: some send Content-Encoding: gzip, already inflated). */
 async function fetchGzText(url: string): Promise<string> {
   const res = await fetch(url);
@@ -144,7 +147,7 @@ export class MandarinLexicon {
     return this.isLoaded;
   }
 
-  load(url = "/data/mandarin.txt.gz"): Promise<void> {
+  load(url = `${BASE}data/mandarin.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
     this.loading = fetchGzText(url).then(

@@ -162,3 +162,12 @@ fn a_bare_long_vowel_in_voweled_text_stays_long() {
     let g = EnglishG2P::new();
     assert_eq!(sung(&lyrics_to_syllables("أُغَنِّي لَكَ", &g)), ["u", "ʁɑn", "ni", "l̪a", "ka"]);
 }
+
+#[test]
+fn sung_consonants_are_held_longer_than_the_planner_s_default() {
+    // at the default (0.8 of spoken) n, d and r were heard as l
+    let g = EnglishG2P::new();
+    let syl = lyrics_to_syllables("شُكْرًا", &g);
+    let r = syl[1].onset.iter().find(|s| s.ipa == "r").expect("r");
+    assert!(r.dur.unwrap() > 0.11, "{:?}", r.dur);
+}

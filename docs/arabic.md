@@ -58,22 +58,30 @@ Most of that text is classical (fiqh, hadith, grammar), so the model leans class
 
 ## How it was checked
 
-There is no native speaker's verdict yet (the front-end design asks for one). The renders were
-read back by a speech recogniser, Whisper small (multilingual, through faster-whisper), as the
-other languages are checked by the scramble test. On eight everyday MSA sentences, each rendered
-in the male and the female voice, comparing words without their marks:
+There is no native speaker's verdict yet (the front-end design asks for one). The renders are read
+back by a speech recogniser, Whisper medium (multilingual, through faster-whisper), as the other
+languages are checked by the scramble test: 20 everyday MSA sentences, typed with full tashkeel,
+each in the male and the female voice, words compared without their marks.
 
-| | Word errors | Character errors |
+| Speech | Word errors | Character errors |
 |---|---|---|
-| ر as a tap [ɾ] (first version) | 79.5% | 30.3% |
-| ر as a trill [r], typed with full tashkeel | 61.5% | 24.3% |
-| the same sentences typed plain (marks from the model) | 61.5% | 26.9% |
+| first version | 43.3% | 19.5% |
+| a careful pace (every sound 1.25 times the rules' length) | 36.0% | 16.8% |
+| + ع an approximant, خ velar [x] | 31.5% | 15.6% |
+| + ه voiced between vowels, a clear ل | 30.3% | 13.7% |
+| + no glottal stop at a phrase's start (as shipped) | 27.5% | 11.7% |
 
-Some lines it hears word for word or nearly: اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ
-(heard as أسلام وعليكم ورحمة الله وبركاته), شكرا جزيلا على المساعدة, and sung, أَنَا صَوْتٌ مِنْ
-هَوَاءْ، أُغَنِّي لَكَ كُلَّ مَسَاءْ (heard as أنا صوت من هوا أغني لك كل مصاب). It still hears ص as س,
-and the female voice less well than the male. The same recogniser hears the English "Hello and
-welcome to this beautiful world." word for word. A recogniser is a screen, not a listener.
+| Singing (each sentence a syllable a note, 0.3 s a note) | Word errors | Character errors |
+|---|---|---|
+| sung consonants at the planner's default length | 63.5% | 35.5% |
+| sung consonants 1.25 times their spoken length (as shipped) | 47.2% | 28.2% |
+
+Sung, a typed tanween is sung (نورٌ as nūrun), which the recogniser writes as another word, so
+singing's numbers run high. An earlier round with Whisper small on 8 sentences found the tap ر heard
+as d or t (79.5% word errors; 61.5% with the trill). The same recogniser hears the English "Hello and
+welcome to this beautiful world." word for word. It still hears ص as س, ض as ط, and the
+emphatic-heavy lines (اَلطَّقْسُ حَارٌّ, اَلضَّيْفُ وَصَلَ) worst. A recogniser is a screen, not a
+listener.
 
 ## Not yet
 
