@@ -134,4 +134,6 @@ Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md). Agents: see [AGENTS.md](AG
 Dictionary ([public/data/CMUDICT-LICENSE.txt](public/data/CMUDICT-LICENSE.txt)), the fonts
 ([public/fonts/](public/fonts/)), the body rig's mesh (CC0, MakeHuman and MPFB2:
 [docs/rig.md](docs/rig.md#provenance)) and the Arabic diacritizer's training data (MIT, Fadel et
-al.: [tools/arabic-diacritizer/data/LICENSE](tools/arabic-diacritizer/data/LICENSE)).
+al.: [tools/arabic-diacritizer/data/LICENSE](tools/arabic-diacritizer/data/LICENSE); CC BY 4.0,
+FLEURS voweled by CATT:
+[LICENSE-fleurs-catt.md](tools/arabic-diacritizer/data/LICENSE-fleurs-catt.md)).
