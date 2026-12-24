@@ -5,6 +5,10 @@ and the Arabic front end reads it, whatever language chip is lit. **AR** in the 
 offers Arabic examples and reads Latin words beside Arabic as English. The reading is Modern
 Standard Arabic (MSA, الفصحى); no dialect yet.
 
+A build of this branch runs at https://quantum-billing-company.github.io/public/chimera/ (copied into
+the Quantum-Billing-Company/public repo's `chimera/` folder; build it with
+`bun run wasm && bunx vite build --base=./ --sourcemap=false`).
+
 `crates/chimera/src/phonetics/arabic.rs` reads the spelling;
 `crates/chimera/src/phonetics/arabic_diacritizer.rs` fills in the marks a plain text leaves out.
 
