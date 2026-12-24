@@ -772,9 +772,10 @@ fn stressed_vowel(ph: &[Phone]) -> Option<usize> {
 }
 
 /// How much longer every Arabic sound is said than the duration rules give it: a careful reading
-/// pace (about 4.3 syllables a second, where the rules gave 5.3). The recogniser's word errors on
-/// 20 MSA sentences fell from 43% to 35% (Whisper medium); the Rate slider still speeds it up.
-const PACE: f64 = 1.25;
+/// pace (about 3.8 syllables a second, where the rules gave 5.3). The recogniser's word errors on
+/// 20 MSA sentences: 43% at the rules' pace, 36% at 1.25, 25.8% at 1.4 (with the longer ر and
+/// interdentals below; Whisper medium). The Rate slider still speeds it up.
+pub const PACE: f64 = 1.4;
 
 /// A prepared word → segments for speech: a doubled consonant is one long consonant, each vowel
 /// carries Arabic lengths and the word's stress.
@@ -797,9 +798,17 @@ pub fn word_segments(word: &str, ctx: Context) -> Vec<Segment> {
             seg.length = Some(1.8 * PACE);
             i += 1;
         }
-        // Arabic's voiceless stops are lightly aspirated; its voiced ones voiced throughout
+        // the trill needs time for its taps to be heard (else ر is heard as ل), and the
+        // interdentals for their weak friction (else ذ is heard as ت): 28.1% → 25.8% word errors
+        // with the slower pace, held-out 38.4% → 33.7%
+        let extra = match p.ipa { "r" => 1.4, "ð" | "θ" | "ðˤ" => 1.3, _ => 1.0 };
+        seg.length = seg.length.map(|l| l * extra);
+        // Arabic's plain voiceless stops are aspirated (t, k: as in English); its emphatic ṭ and q
+        // are not
         if matches!(p.ipa, "tˤ" | "q") {
             seg.aspirated = Some(false);
+        } else if matches!(p.ipa, "t" | "k") {
+            seg.aspirated = Some(true);
         }
         out.push(seg);
         i += 1;

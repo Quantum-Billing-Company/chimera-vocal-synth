@@ -31,7 +31,7 @@ fn speak_reads_arabic_whatever_chip_is_lit() {
         // the article before a sun letter: its lam silent, the s long; pausal at the phrase's end
         // the phrase starts on its vowel (no glottal stop from silence); ع is the approximant [ʕ̞]
         assert_eq!(ipa(&p[0].segments), "a s a l̪ a m u ʕ̞ a l̪ a j k u m", "{lang:?}");
-        assert!((p[0].segments[1].length.unwrap() - 1.8 * 1.25).abs() < 1e-9);
+        assert!((p[0].segments[1].length.unwrap() - 1.8 * chimera::phonetics::arabic::PACE).abs() < 1e-9);
         assert_eq!(p[0].words, ["السلام", "عليكم"]);
     }
 }
