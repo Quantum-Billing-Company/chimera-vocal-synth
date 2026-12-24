@@ -209,10 +209,20 @@ fn fill_marks(chars: &mut [Ch]) {
         }
         let line: Vec<char> = chars[start..end].iter().map(|ch| ch.c).collect();
         let predicted = arabic_diacritizer::predict(&line);
-        for (ch, p) in chars[start..end].iter_mut().zip(predicted) {
-            if !is_letter(ch.c) || has_vowel_mark(&ch.marks) {
+        for (k, p) in predicted.into_iter().enumerate() {
+            let at = start + k;
+            if !is_letter(chars[at].c) || has_vowel_mark(&chars[at].marks) {
                 continue;
             }
+            // a bare و or ي after the writer's own damma or kasra is a long vowel: voweled text
+            // leaves it bare (أُغَنِّي), and the model must not make it a consonant
+            if at > start && !chars[at - 1].predicted {
+                let before = &chars[at - 1].marks;
+                if (chars[at].c == '\u{64A}' && before.contains(KASRA)) || (chars[at].c == '\u{648}' && before.contains(DAMMA)) {
+                    continue;
+                }
+            }
+            let ch = &mut chars[at];
             // the writer's shadda stays; the model adds the vowel
             let had_shadda = ch.marks.contains(SHADDA);
             let mut m = p.to_string();

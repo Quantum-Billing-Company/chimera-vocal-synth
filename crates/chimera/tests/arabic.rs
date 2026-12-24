@@ -154,3 +154,10 @@ fn a_helping_vowel_before_hamzat_al_wasl() {
     assert_eq!(said("عَلَيْكُمْ السَّلَامُ يَا"), "ʕ a l a j k u m u s a l a m u j a");
     assert_eq!(said("قُمْ اللَّيْلَ كُلَّهُ"), "q u m i l a j l a k u l a h");
 }
+
+#[test]
+fn a_bare_long_vowel_in_voweled_text_stays_long() {
+    // the model had put a fatha on the ي of أُغَنِّي and sung "ni-ya"
+    let g = EnglishG2P::new();
+    assert_eq!(sung(&lyrics_to_syllables("أُغَنِّي لَكَ", &g)), ["ʔu", "ʁɑn", "ni", "la", "ka"]);
+}
