@@ -126,6 +126,7 @@ pub fn prepare(text: &str, pausal: Pausal) -> String {
     let text = written_out(&text);
     let mut chars = split_marks(&text);
     fill_marks(&mut chars);
+    helping_vowels(&mut chars);
     if pausal != Pausal::None {
         pausal_forms(&mut chars, pausal);
     }
@@ -242,6 +243,50 @@ fn no_shadda_after_sukun(chars: &mut [Ch]) {
             }
         } else {
             chars[i].marks = chars[i].marks.replace(SHADDA, "");
+        }
+    }
+}
+
+/// Two consonants with no vowel between them can't meet across words: a word ending in sukun before
+/// a hamzat al-wasl (the article, اِسم, اِبن…) takes a helping vowel, kasra (قُمِ اللَّيْلَ), fatha after
+/// مِن (مِنَ الْبَيْتِ), damma after a plural -um (عَلَيْكُمُ السَّلَامُ). The wasl itself then falls
+/// silent, as it does after any vowel.
+fn helping_vowels(chars: &mut [Ch]) {
+    let n = chars.len();
+    let mut i = 0;
+    while i < n {
+        if !is_letter(chars[i].c) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < n && is_letter(chars[i].c) {
+            i += 1;
+        }
+        let last = i - 1;
+        // the next word, past spaces only (punctuation parts the phrase)
+        let mut j = i;
+        while j < n && chars[j].c == ' ' {
+            j += 1;
+        }
+        let wasl_next = j > i && j + 1 < n && matches!(chars[j].c, '\u{627}' | '\u{671}') && !has_vowel_mark(&chars[j].marks) && is_letter(chars[j + 1].c);
+        let c = chars[last].c;
+        let closed = !has_vowel_mark(&chars[last].marks) || chars[last].marks.contains(SUKUN);
+        let consonant_end = !matches!(c, '\u{627}' | '\u{649}' | '\u{622}' | '\u{629}') && !chars[last].marks.contains(DAGGER_ALIF);
+        // a final و or ي after its own short vowel is a long vowel, not a consonant
+        let long_end = last > start
+            && ((c == '\u{648}' && chars[last - 1].marks.contains(DAMMA)) || (c == '\u{64A}' && chars[last - 1].marks.contains(KASRA)));
+        if wasl_next && closed && consonant_end && !long_end && last > start {
+            let skeleton: String = chars[start..=last].iter().map(|ch| ch.c).collect();
+            let vowel = if skeleton == "من" {
+                FATHA
+            } else if c == '\u{645}' && chars[last - 1].marks.contains(DAMMA) && matches!(chars[last - 1].c, '\u{643}' | '\u{647}' | '\u{62A}') {
+                DAMMA
+            } else {
+                KASRA
+            };
+            let shadda = chars[last].marks.contains(SHADDA);
+            chars[last].marks = if shadda { format!("{SHADDA}{vowel}") } else { vowel.to_string() };
         }
     }
 }

@@ -144,3 +144,13 @@ fn impossible_predicted_marks_are_dropped() {
     let p = arabic::prepare("يا صديقي", Pausal::All);
     assert!(p.ends_with("قِي") || !p.contains("يّ"), "{p}");
 }
+
+#[test]
+fn a_helping_vowel_before_hamzat_al_wasl() {
+    // two consonants can't meet across words: min takes a, -um takes u, the rest i, and the wasl
+    // then falls silent (no glottal stop)
+    let said = |t: &str| ipa(&phrases(t, Lang::En)[0].segments);
+    assert_eq!(said("مِنْ الْبَيْتِ هُنَا"), "m i n a l b a j t i h u n a");
+    assert_eq!(said("عَلَيْكُمْ السَّلَامُ يَا"), "ʕ a l a j k u m u s a l a m u j a");
+    assert_eq!(said("قُمْ اللَّيْلَ كُلَّهُ"), "q u m i l a j l a k u l a h");
+}

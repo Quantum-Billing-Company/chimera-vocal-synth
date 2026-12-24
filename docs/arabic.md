@@ -32,7 +32,7 @@ Standard Arabic (MSA, الفصحى); no dialect yet.
 | Tafkhim | a beside an emphatic is the back [ɑ̠] (F2 1150 Hz against plain a's 1470 in the male voice, about what speakers show); beside q, χ, ʁ, r or الله's dark l it is [ɑ]; a short i beside an emphatic is [ɪ] |
 | Shadda | a doubled consonant: in speech one consonant 1.8 times as long, in song split across two notes |
 | The article | ال: its lam silent before a sun letter, which is doubled (الشَّمْس ash-shams); said before a moon letter (الْقَمَر al-qamar); also after و ف ب ك and as لل |
-| Hamzat al-wasl | silent after a vowel (فِي الْبَيْت fi l-bayt), ʔa (the article) or ʔi / ʔu at a phrase's start |
+| Hamzat al-wasl | silent after a vowel (فِي الْبَيْت fi l-bayt), ʔa (the article) or ʔi / ʔu at a phrase's start. A word ending in sukun before it takes a helping vowel: i (قُمِ اللَّيْلَ), a after مِن (مِنَ الْبَيْت), u after -kum, -hum, -tum (عَلَيْكُمُ السَّلَام) |
 | الله | its lam dark [ɫ] after a or u (wallāh), clear after i (billāh), its alif long |
 | Ta marbuta | t with a vowel after it, silent (the a before it) at a pause |
 | Tanween | -an -un -in inside a phrase; at a pause -an is a long a and the others drop (below) |
@@ -74,8 +74,8 @@ The same recogniser hears the English "Hello and welcome to this beautiful world
 - **Dialects.** MSA only: ج is [dʒ], ق is [q], ث ذ are interdental.
 - **Case endings by the model** are often wrong inside a phrase; the pausal form hides them at a
   phrase's end only.
-- **Hamzat al-wasl after a consonant** is said as ʔi (or ʔa), where MSA joins the words with a
-  helping vowel (مِنَ الْبَيْت).
+- **A long vowel before hamzat al-wasl** stays long (فِي الْبَيْت is fī l-bayt, where speakers
+  shorten it), and tanween before it isn't given its helping vowel.
 - **No scramble-test material** in Arabic yet (`tools/asr/scramble.py` has no Arabic judge).
 - **The interface** stays in English (README, Vision & scope 8); the text boxes run right to left
   when they hold Arabic.
