@@ -87,7 +87,7 @@ each in the male and the female voice, words compared without their marks.
 | + no glottal stop at a phrase's start | 27.5% | 11.7% |
 | + a slower pace (1.4), a longer trill ر and longer ث ذ ظ | 25.8% | 10.7% |
 | + longer د and ض closures (as shipped) | 23.6% | 10.1% |
-| the same 20 sentences typed with no marks at all (the model fills them) | 23.0% | 8.3% |
+| the same 20 sentences typed with no marks at all (the model fills them) | 23.0% | 9.7% |
 
 Ten more sentences kept apart from the tuning (`heldout`) went from 38.4% to 32.6% word errors over
 the last two rows' changes. For scale, the same recogniser gets 10.1% word errors (3.0% character

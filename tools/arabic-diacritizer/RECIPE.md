@@ -123,7 +123,8 @@ load with the page.
 
 Through the voice: the 20 speech sentences typed with no marks at all, rendered and read back by
 Whisper medium, gave 25.3% word errors and 10.8% character errors through run3, 23.0% and 8.3%
-through ft1 (the same sentences typed with full tashkeel: 23.6% and 10.1%).
+through ft1, 23.0% and 9.7% through run5 (the same sentences typed with full tashkeel: 23.6% and
+10.1%): on 20 sentences the recogniser can't tell ft1 from run5, which the text scores above can.
 
 Read back by Whisper small after rendering (8 MSA sentences, male and female), plain text read
 through run1 gave a word error of 61.5% and a character error of 27.5%, through run3 61.5% and
