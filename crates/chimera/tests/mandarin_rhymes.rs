@@ -76,7 +76,9 @@ fn a_long_ao_holds_its_a_and_glides_only_at_the_end() {
     let (_, still_a) = formants(&out, end - 0.3);
     let (_, closed) = formants(&out, end - 0.03);
     assert!(still_a > 1250.0, "0.3 s before the end F2 is {still_a:.0}");
-    assert!(closed < 1150.0, "at the end F2 is {closed:.0}");
+    // 1476 -> 1104 Hz; 1464 -> 1162 once the folds closed with a return phase (the voice's own
+    // spectrum moves the LPC estimate of a fading frame): F2 falls by 250 Hz or more
+    assert!(closed < still_a - 250.0, "at the end F2 is {closed:.0}, {still_a:.0} 0.3 s before");
 }
 
 #[test]

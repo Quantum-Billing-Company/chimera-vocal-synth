@@ -26,8 +26,15 @@ pub struct GlottisParams {
     pub open_with_abduction: f64,
     /// fraction of the open phase spent opening (0.5 symmetric, larger = faster closing)
     pub skew: f64,
-    /// 0 = smooth (raised-cosine) closure, 1 = abrupt slope at closure
+    /// 0 = smooth (raised-cosine) closure, 1 = abrupt slope at closure. Used when
+    /// `return_ratio` is 0 (the creatures); the human voice shapes its closure with that instead.
     pub closure_sharpness: f64,
+    /// The return phase (Fant's Ta) as a share of the cycle; 0 keeps the older closure that
+    /// `closure_sharpness` blends. Above 0 the folds close fast, the area falling steepest at the
+    /// instant of closure (the excitation that carries a voice's harmonics through 1-4 kHz), and
+    /// the last of it leaks shut over an exponential tail of this length, which rolls the source off
+    /// above Fa = 1/(2π·Ta) as real folds do (Fant, Liljencrants & Lin 1985; Fant 1995).
+    pub return_ratio: f64,
     /// vocal effort 0..1 (scales amplitude; pressed voice lowers OQ)
     pub effort: f64,
     /// cycle-to-cycle period perturbation (fraction, e.g. 0.006)
@@ -59,6 +66,7 @@ pub const DEFAULT_GLOTTIS: GlottisParams = GlottisParams {
     open_with_abduction: 0.0,
     skew: 0.62,
     closure_sharpness: 0.6,
+    return_ratio: 0.0,
     effort: 0.7,
     jitter: 0.004,
     shimmer: 0.03,
@@ -210,12 +218,13 @@ impl ParametricGlottis {
         if p.fry > 0.0 {
             oq = oq * (1.0 - p.fry) + 0.28 * p.fry;
         }
-        let mut pulse = shape(self.phase, oq, p.skew, p.closure_sharpness);
+        let mut pulse = if p.return_ratio > 0.0 { shape_lf(self.phase, oq, p.skew, p.return_ratio) } else { shape(self.phase, oq, p.skew, p.closure_sharpness) };
         if p.fry > 0.3 {
             // second, weaker pulse shortly after the first (double pulsing typical of fry)
             let ph2 = self.phase - 0.38;
             if ph2 > 0.0 {
-                pulse += 0.55 * smoothstep(0.3, 0.8, p.fry) * shape(ph2, oq * 0.8, p.skew, p.closure_sharpness);
+                let second = if p.return_ratio > 0.0 { shape_lf(ph2, oq * 0.8, p.skew, p.return_ratio) } else { shape(ph2, oq * 0.8, p.skew, p.closure_sharpness) };
+                pulse += 0.55 * smoothstep(0.3, 0.8, p.fry) * second;
             }
         }
         let effort_scale = 0.45 + 0.75 * p.effort;
@@ -228,6 +237,12 @@ impl ParametricGlottis {
         let a = js_max(0.0, vib + statics);
         self.area = a;
         a
+    }
+
+    /// The area held open through the cycle (abduction and the posterior chink, cm²), as the
+    /// folds' own smoothing has it: the round gap beside the vibrating slit.
+    pub fn static_area(&self) -> f64 {
+        self.static_sm * (1.0 - 0.92 * self.closure_sm)
     }
 
     pub fn cycle_phase(&self) -> f64 {
@@ -267,4 +282,34 @@ fn shape(ph: f64, oq: f64, skew: f64, sharp: f64) -> f64 {
     let soft = 0.5 + 0.5 * cos(PI * u);
     let hard = cos(0.5 * PI * u);
     soft + (hard - soft) * sharp
+}
+
+/// Normalised area pulse (0..1) at cycle phase `ph` with a return phase: a raised-cosine opening to
+/// the peak at `skew` of the open phase, a closing that steepens to its fastest at `oq` (the
+/// excitation instant, Te), then an exponential leak of time constant `ra` (Ta, as a share of the
+/// cycle) that reaches zero at the cycle's end. The closing curve ends at the height and slope that
+/// the tail starts from, so the area and its slope are continuous: a jump in slope there would put
+/// back the flat high end of an instantaneous closure.
+#[inline]
+pub fn shape_lf(ph: f64, oq: f64, skew: f64, ra: f64) -> f64 {
+    let s = clamp(skew, 0.3, 0.9);
+    let te = js_max(oq, 1e-3);
+    let ta = js_max(ra, 1e-4);
+    let tp = s * te;
+    let t_close = te - tp;
+    // the closing ends at a_e with slope −a_e/Ta: a_e = k/(1+k), k = (π/2)·Ta/T_close
+    let k = 0.5 * PI * ta / js_max(t_close, 1e-4);
+    let a_e = k / (1.0 + k);
+    if ph < tp {
+        return 0.5 - 0.5 * cos(PI * ph / tp);
+    }
+    if ph < te {
+        let u = (ph - tp) / t_close;
+        return a_e + (1.0 - a_e) * cos(0.5 * PI * u);
+    }
+    // the tail, pulled down so it reaches 0 at the cycle's end
+    let rest = js_max(1.0 - te, 1e-6);
+    let end = exp(-rest / ta);
+    let v = a_e * (exp(-(ph - te) / ta) - end) / (1.0 - end);
+    js_max(0.0, v)
 }

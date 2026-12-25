@@ -59,7 +59,10 @@ branching (nasal tract, sinuses, piriform fossae, two bronchi, vocal sacs, OEC).
 * Turbulence: per branch Reynolds number Re = |U|·d_h/(A·ν); dipole pressure source
   g·(Re² − Re_c²)·noise injected ~1 cm downstream of the constriction exit (flow-direction
   aware), plus an obstacle source at the lower incisors when a jet reaches them (sibilants).
-  Aspiration is the same mechanism at the glottis.
+  Aspiration is the same mechanism at the glottis, which is a slit: the vibrating part's
+  Re = 2U/(ν·L) with L the folds' length, beside a round gap (the chink and any abduction) that
+  takes its share of the flow by area. So a modal voice's noise comes with each pulse's peak flow,
+  and a glottis held apart hisses.
 * Closure: branch area < ε ⇒ U = 0 (no leakage); node volumes floored for compliance.
 * Internal rate 96 kHz (adult human), 192 kHz (small birds/cats), 48 kHz allowed for
   huge tracts; N chosen per anatomy so Δ ≥ c·T/0.95. Polyphase half-band decimation to
@@ -70,7 +73,8 @@ branching (nasal tract, sinuses, piriform fossae, two bronchi, vocal sacs, OEC).
 ## 2. Sources
 
 * **Parametric glottis (default, exact pitch)**: glottal *area* pulse (opening/closing
-  phases, open quotient, skew, max area, rest/abduction area, posterior chink) drives the
+  phases, open quotient, skew, max area, rest/abduction area, posterior chink; the human voice
+  closes with a return phase, an LF-style exponential leak after the instant of closure) drives the
   interactive glottal branch, so flow shape, skewing, F1 ripple and devoicing under
   oral closure all emerge from the tract. Perturbations: jitter, shimmer, vibrato with
   drift, 1/f flutter, diplophonia/period doubling, vocal fry (low f0, short OQ, double
@@ -217,8 +221,9 @@ Rayleigh–Plesset oscillators behind some creature sounds.
   the same form as the usual sagittal-distance-to-area conversions in the literature, but none
   is cited. Where the coefficients (`AreaLaw`) came from isn't recorded, except the 1.6 for the
   space ahead of the tongue tip, which came from hill-climb experiment 12.
-- **The glottal area pulse** (`sources/glottis.rs`): parametric, with no published pulse model
-  cited.
+- **The glottal area pulse** (`sources/glottis.rs`): parametric. The human voice's closure
+  (`shape_lf`) follows the return phase of Fant, Liljencrants & Lin's LF model (1985), with Ta
+  from Fant's Rd parameter (1995); the opening and closing curves are this project's own.
 - **The creatures' anatomy** (seal, alligator, elephant, songbird tract): no source recorded.
 - **Aalto University's speech modelling group.** Nothing in the code, docs or history mentions
   the group or its work, so we can't say CHIMERA builds on it. Physical vocal-tract models share

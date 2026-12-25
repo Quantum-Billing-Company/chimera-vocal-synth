@@ -186,11 +186,23 @@ pub struct NoiseSpec {
     pub gain: f64,
     pub lowpass_hz: f64,
     pub highpass_hz: f64,
+    /// the length (cm) of a slit-shaped source (the glottis), whose Reynolds number is then
+    /// 2|U|/(ν·length) (hydraulic diameter twice the slit's width); 0: a round channel
+    pub slit: f64,
+    /// with `slit`: the part of the source's area (cm²) that stays open through the cycle (the
+    /// glottis's posterior gap and abduction), a round channel beside the slit. The flow divides
+    /// between them by area, and each part's jet makes its own noise
+    pub gap: f64,
 }
 
 impl NoiseSpec {
     pub fn new(src: usize, fwd: usize, bwd: usize, gain: f64) -> Self {
-        NoiseSpec { src, fwd, bwd, gain, lowpass_hz: 7000.0, highpass_hz: 400.0 }
+        NoiseSpec { src, fwd, bwd, gain, lowpass_hz: 7000.0, highpass_hz: 400.0, slit: 0.0, gap: 0.0 }
+    }
+    pub fn slit(mut self, length: f64, gap: f64) -> Self {
+        self.slit = length;
+        self.gap = gap;
+        self
     }
     pub fn band(mut self, lowpass_hz: f64, highpass_hz: f64) -> Self {
         self.lowpass_hz = lowpass_hz;
@@ -205,6 +217,8 @@ pub struct NoiseSource {
     pub fwd: usize,
     pub bwd: usize,
     pub gain: f64,
+    slit: f64,
+    gap: f64,
     // band-shaping filter state
     hp: f64,
     lp1: f64,
@@ -791,6 +805,8 @@ impl AirwayNetwork {
                 fwd: s.fwd,
                 bwd: s.bwd,
                 gain: s.gain,
+                slit: s.slit,
+                gap: s.gap,
                 hp: prev.map_or(0.0, |p| p.hp),
                 lp1: prev.map_or(0.0, |p| p.lp1),
                 lp2: prev.map_or(0.0, |p| p.lp2),
@@ -1161,7 +1177,23 @@ impl AirwayNetwork {
             let a = self.branch_area[s.src];
             let u = self.u[s.src];
             let mut amp = 0.0;
-            if a > self.closed_area {
+            if a > self.closed_area && s.slit > 0.0 {
+                // a slit of length L and width w = A/L has d_h = 2w → Re = 2|U|/(ν·L), whatever
+                // its width; the gap beside it is a round channel
+                let law = |re: f64| -> f64 {
+                    if re > RE_CRIT {
+                        let x = re * re - RE_CRIT * RE_CRIT;
+                        x / (1.0 + x / sat)
+                    } else {
+                        0.0
+                    }
+                };
+                let gap = js_min(s.gap, a);
+                let u_gap = u.abs() * gap / a;
+                let u_slit = u.abs() - u_gap;
+                let re_gap = if gap > self.closed_area { (u_gap * 2.0) / (NU * sqrt(PI * gap)) } else { 0.0 };
+                amp = s.gain * scale * (law((u_slit * 2.0) / (NU * s.slit)) + law(re_gap));
+            } else if a > self.closed_area {
                 // Re = v·d_h/ν with d_h = 2√(A/π) → Re = |U|·2/(ν·√(πA))
                 let re = (u.abs() * 2.0) / (NU * sqrt(PI * a));
                 if re > RE_CRIT {

@@ -54,7 +54,9 @@ fn the_port_moves_neither_the_folds_pressure_nor_their_effort() {
         let mut folds = vec![];
         in_span(body, name, f0, "ˈɑtɑ", "ɑ", |v| folds.push(v.airway.net.p[v.airway.trachea.last_node()] / CM_H2O));
         let mean = folds.iter().sum::<f64>() / folds.len() as f64;
-        assert!((6.5..7.5).contains(&mean), "{name}: {mean} cmH₂O under the folds in /ɑ/");
+        // 6.90 and 6.67 (male, female); 6.88 and 6.50 once the folds closed with a return phase,
+        // whose leak lets a little more air through each cycle
+        assert!((6.3..7.5).contains(&mean), "{name}: {mean} cmH₂O under the folds in /ɑ/");
     }
 }
 

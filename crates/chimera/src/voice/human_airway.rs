@@ -79,6 +79,9 @@ pub struct HumanAirway {
     pub dx_stable: f64,
     /// noise gains (tunable)
     pub noise_gain: NoiseGains,
+    /// the glottis's area held open through the cycle (cm²: its chink and abduction), set by the
+    /// voice before each frame: the round gap beside the vibrating slit, for the aspiration noise
+    pub glottal_gap: f64,
     /// max area change rate (cm²/s, body-scaled): a physiological guard against geometric jumps
     pub max_area_rate: f64,
     /// additional rate per cm² of current area (1/s)
@@ -193,6 +196,7 @@ impl HumanAirway {
             or_len: 8.3,
             dx_stable: (C_SOUND / fs) / 0.97,
             noise_gain: NoiseGains { glottis: 3.2e-6, constriction: 1.364e-6, teeth: 3.0e-6 },
+            glottal_gap: 0.0,
             max_area_rate: 45.0,
             area_rate_gain: 40.0,
             seal_rate: 5.0,
@@ -333,8 +337,15 @@ impl HumanAirway {
         let g = self.noise_gain;
         let mut list = core::mem::take(&mut self.noise_list);
         list.clear();
-        // aspiration: jet from the glottis hits the epilarynx/ventricular region
-        list.push(NoiseSpec::new(self.glottis_port, self.branch_of(self.pharynx, 1), self.branch_of(self.trachea, self.trachea.n as isize - 2), g.glottis).band(3500.0, 300.0));
+        // aspiration: jet from the glottis hits the epilarynx/ventricular region. The vibrating glottis
+        // is a slit as long as the folds (the port's own 1.4 cm), whose Reynolds number goes with
+        // its flow alone, 2U/(ν·L); its chink and any abduction are a round gap beside it, with the
+        // flow split between them by area. Taken whole as a round hole, the closed phase's leak
+        // read almost as fast as the open phase's peak, and hissed through every vowel (the "air"
+        // in the voice). Now a modal voice's noise comes in bursts with each pulse's peak flow, as
+        // aspiration noise in modal voice does (Klatt & Klatt 1990), and a glottis held apart (/h/,
+        // aspiration, a breathy voice) hisses through its gap.
+        list.push(NoiseSpec::new(self.glottis_port, self.branch_of(self.pharynx, 1), self.branch_of(self.trachea, self.trachea.n as isize - 2), g.glottis).band(3500.0, 300.0).slit(1.4 * self.body.scale, self.glottal_gap));
         // narrowest open point in pharynx+oral (global position index p over concatenated tubes)
         let (n_ph, n_or) = (self.n_ph, self.n_or);
         let mut min_a = f64::INFINITY;

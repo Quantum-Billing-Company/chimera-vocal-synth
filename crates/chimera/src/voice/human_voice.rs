@@ -406,7 +406,9 @@ impl HumanVoice {
         // the arytenoids through the closed phase (Södersten & Lindestad 1990). It leaks a little
         // air and damps the tract, which lifts H1 and the band below 500 Hz.
         g.chink = (0.008 + 0.03 * s.breathiness) * k2;
-        g.open_quotient = 0.78 - 0.36 * s.tension + body.open_phase;
+        // the open phase ends at the instant of closure; the return phase's leak follows it (below), so
+        // the folds part for about as long as the older closure's open phase alone (0.78 at rest)
+        g.open_quotient = 0.70 - 0.36 * s.tension + body.open_phase;
         // Zhang 2016 (JASA 139, 1493, table II): closed quotient −0.0247 per degree of resting angle, in a 3D
         // model whose 0-4° open 0-10.1 mm². It's secondary there to the folds' thickness (hill-climb log, experiment 32)
         g.open_with_abduction = 0.98;
@@ -420,6 +422,16 @@ impl HumanVoice {
         let by_tension = 0.4 * s.tension + 1.375 * js_max(0.0, s.tension - 0.6);
         g.closure_sharpness = clamp(by_tension + 0.8 * bright, 0.0, 1.0);
         g.skew = 0.56 + 0.16 * s.tension + 0.2 * bright;
+        // The human voice closes with a return phase (Fant's Ta, `return_ratio` as a share of the
+        // cycle): the area falls fastest at the closure, and the last of it leaks shut over Ta. The
+        // older soft closure (the area's slope easing to zero as the folds met) gave the pulse no
+        // instant of excitation, so the harmonics fell away above 1 kHz and the voice's 1-4 kHz
+        // sat 5-10 dB under a studio reader's (Arabic Speech Corpus, LJ Speech), where the
+        // aspiration noise then outweighed them: the voice sounded airy. Modal speech has Ta at
+        // 2-4 % of the cycle (Fant 1995: ra = (4.8·Rd − 1)/100, Rd 0.7-1.1); here 2 % at the
+        // default tension, longer for a lax voice (5 % at tension 0), shorter for a pressed one
+        // (0.8 % at 1), and Bright shortens it (it halves from the default to full brightness).
+        g.return_ratio = 0.05 * exp(-1.8 * s.tension) * pow(2.0, -2.0 * bright);
         g.fry = s.fry;
         // Jitter of a healthy, trained voice at the default roughness (0.1): about 0.45 %, well
         // under the clinical threshold (MDVP: 1.04 %).
@@ -567,6 +579,7 @@ impl HumanVoice {
         self.clock += dt;
         // contact constraint on the frame computed anyway; re-apply only if a correction was made
         let x = self.artic.x;
+        self.airway.glottal_gap = self.glottis.static_area();
         self.airway.apply(&x, dt);
         if self.enforce_contacts() {
             let x = self.artic.x;
