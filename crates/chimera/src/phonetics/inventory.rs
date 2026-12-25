@@ -148,6 +148,11 @@ const ALVPAL_FRIC: Tg = &[(TtX, 5.85), (TtY, 9.5), (TbX, 3.6), (TbY, 7.75), (Jaw
 const ALVPAL_STOP: Tg = &[(TtX, 5.85), (TtY, 10.0), (TbX, 3.6), (TbY, 8.1), (LipProt, 0.0), (LipWidth, 0.7)];
 
 const TIP_CURL: &[ArticKey] = &[TtX, TtY, TtCurl];
+/// The pharyngeal secondary gesture of the Arabic emphatics (ص ض ط ظ): the tongue body low and
+/// back and the root retracted, about where [ɑ] has them and a little further back.
+const EMPHATIC: Tg = &[(TbX, 1.45), (TbY, 6.0), (Root, -0.95)];
+const EMPH_TIP: &[ArticKey] = &[TtX, TtY, TbX, TbY, Root];
+const EMPH_FRIC: &[ArticKey] = &[TtX, TtY, Jaw, TbX, TbY, Root];
 
 /// A dental closure: no phoneme of its own, the planner's stop-like /ð/.
 pub fn dental_closure() -> ArticPatch {
@@ -172,6 +177,10 @@ fn base() -> Vec<PhonemeDef> {
         c("q", "voiceless uvular stop", M::Stop, Voiceless, "uvular", t(UVU_STOP), &BODY, 0.085),
         c("ɢ", "voiced uvular stop", M::Stop, Voiced, "uvular", t(UVU_STOP), &BODY, 0.075),
         c("ʔ", "glottal stop", M::Glottal, Voiceless, "glottal", t(NONE), &[], 0.06).glot(Glottal::Stop),
+        // Arabic emphatics: the plain consonant with a second, pharyngeal gesture (the tongue body
+        // low and back, the root retracted, as for [ɑ]), which darkens the vowels beside them
+        c("tˤ", "voiceless pharyngealised dental stop", M::Stop, Voiceless, "dental", tg(ALV_STOP, EMPHATIC), EMPH_TIP, 0.085),
+        c("dˤ", "voiced pharyngealised dental stop", M::Stop, Voiced, "dental", tg(ALV_STOP, EMPHATIC), EMPH_TIP, 0.075),
         // nasals
         c("m", "bilabial nasal", M::Nasal, Voiced, "bilabial", t(BILABIAL), &LIPS, 0.075).nasal(),
         c("ɱ", "labiodental nasal", M::Nasal, Voiced, "labiodental", t(&[(Labiodental, 1.0), (LipAp, -0.1)]), &[Labiodental, LipAp], 0.075).nasal(),
@@ -189,6 +198,8 @@ fn base() -> Vec<PhonemeDef> {
         c("ð", "voiced dental fricative", M::Fricative, Voiced, "dental", t(&[(TtX, 6.85), (TtY, 8.5)]), &TIP, 0.07).cal(0.17, TtY),
         c("s", "voiceless alveolar fricative", M::Fricative, Voiceless, "alveolar", t(&[(TtX, 6.6), (TtY, 8.8), (Jaw, 0.3)]), &[TtX, TtY, Jaw], 0.12).cal(0.085, TtY),
         c("z", "voiced alveolar fricative", M::Fricative, Voiced, "alveolar", t(&[(TtX, 6.6), (TtY, 8.8), (Jaw, 0.3)]), &[TtX, TtY, Jaw], 0.09).cal(0.1, TtY),
+        c("sˤ", "voiceless pharyngealised alveolar fricative", M::Fricative, Voiceless, "alveolar", tg(&[(TtX, 6.6), (TtY, 8.8), (Jaw, 0.3)], EMPHATIC), EMPH_FRIC, 0.12).cal(0.085, TtY),
+        c("ðˤ", "voiced pharyngealised dental fricative", M::Fricative, Voiced, "dental", tg(&[(TtX, 6.85), (TtY, 8.5)], EMPHATIC), EMPH_TIP, 0.08).cal(0.17, TtY),
         c("ʃ", "voiceless postalveolar fricative", M::Fricative, Voiceless, "postalveolar", t(&[(TtX, 5.7), (TtY, 9.5), (Jaw, 0.35), (LipProt, 0.75), (LipWidth, 0.2)]), &[TtX, TtY, Jaw, LipProt, LipWidth], 0.12).cal(0.2, TtY),
         c("ʒ", "voiced postalveolar fricative", M::Fricative, Voiced, "postalveolar", t(&[(TtX, 5.7), (TtY, 9.5), (Jaw, 0.35), (LipProt, 0.75), (LipWidth, 0.2)]), &[TtX, TtY, Jaw, LipProt, LipWidth], 0.09).cal(0.22, TtY),
         c("ʂ", "voiceless retroflex fricative", M::Fricative, Voiceless, "retroflex", t(&[(TtX, 5.45), (TtY, 9.7), (TtCurl, 0.9)]), TIP_CURL, 0.12).cal(0.15, TtY),
@@ -201,6 +212,9 @@ fn base() -> Vec<PhonemeDef> {
         c("ʁ", "voiced uvular fricative", M::Fricative, Voiced, "uvular", t(&[(TbX, 1.55), (TbY, 7.6)]), &BODY, 0.09).cal(0.22, TbY),
         c("ħ", "voiceless pharyngeal fricative", M::Fricative, Voiceless, "pharyngeal", t(&[(Root, -0.95), (TbX, 1.3), (TbY, 6.2)]), &[Root, TbX, TbY], 0.12).cal(0.25, TbX),
         c("ʕ", "voiced pharyngeal fricative", M::Fricative, Voiced, "pharyngeal", t(&[(Root, -0.95), (TbX, 1.3), (TbY, 6.2)]), &[Root, TbX, TbY], 0.09).cal(0.3, TbX),
+        // Arabic ع as speakers mostly say it: a pharyngeal approximant (the root drawn back, no
+        // frication), not the fricative above
+        c("ʕ̞", "pharyngeal approximant", M::Approximant, Voiced, "pharyngeal", t(&[(Root, -0.95), (TbX, 1.4), (TbY, 6.0), (Larynx, 0.3)]), &[Root, TbX, TbY, Larynx], 0.07),
         c("h", "voiceless glottal fricative", M::Glottal, Voiceless, "glottal", t(NONE), &[], 0.09).glot(Glottal::Open),
         c("ɦ", "voiced glottal fricative", M::Glottal, Voiced, "glottal", t(NONE), &[], 0.08).glot(Glottal::Breathy),
         c("ɬ", "voiceless lateral fricative", M::Fricative, Voiceless, "alveolar", tg(ALV_STOP, &[(Lateral, 0.35)]), &[TtX, TtY, Lateral], 0.12),
