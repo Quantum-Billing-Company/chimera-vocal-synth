@@ -4,7 +4,7 @@
  * after `initChimera()` has resolved (main.tsx does this before loading any UI module): the
  * constants below are read from the engine when this module loads.
  */
-import { call } from "./chimera.ts";
+import { call, loadArabicDiacritizer } from "./chimera.ts";
 import { CREATURE_VISUALS } from "../ui/creatureVisuals.ts";
 import type {
   ArticKey, ArticSpec, BeatPreset, BodyMix, BeatSound, BeatStep, CreatureDef, CreatureTelemetry, DemoSong, Gesture, HumanArtic, HumanBody,
@@ -129,6 +129,43 @@ async function fetchGzText(url: string): Promise<string> {
   return new TextDecoder().decode(bytes);
 }
 
+/**
+ * The Arabic front end's diacritizer, a small model (public/data/arabic-diacritizer.bin, 1.3 MB)
+ * that fills in the vowel marks plain Arabic leaves out. Loaded the first time Arabic is read, so
+ * the engine's own download doesn't carry it; until then only the writer's marks are read.
+ */
+export class ArabicDiacritizer {
+  private loading: Promise<void> | null = null;
+  private isLoaded = false;
+
+  get loaded(): boolean {
+    return this.isLoaded;
+  }
+
+  load(url = "/data/arabic-diacritizer.bin"): Promise<void> {
+    if (this.isLoaded) return Promise.resolve();
+    if (this.loading) return this.loading;
+    this.loading = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((buf) => {
+        loadArabicDiacritizer(new Uint8Array(buf));
+        this.isLoaded = true;
+      })
+      .catch((e) => {
+        // a failed fetch or a refused file: the next reading of Arabic tries again
+        this.loading = null;
+        throw e;
+      });
+    return this.loading;
+  }
+}
+
+/** Arabic letters, which the Arabic front end reads whatever language is chosen. */
+export const hasArabic = (text: string): boolean => /[\u0621-\u063a\u0641-\u064a\u0671\u06a9\u06cc]/u.test(text);
+
 /** Han characters, which the Mandarin front end reads once its lexicon is loaded. */
 export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(text);
 
@@ -192,6 +229,13 @@ export function finnishPhrases(text: string): Phrase[] {
  */
 export function speakPhrases(text: string, lang: Lang = "en", dialect?: DialectPreset): Phrase[] {
   return call("speakPhrases", { text, lang, dialect });
+}
+
+/** Arabic text with its vowel marks filled in (the model's, on the letters the writer left bare, once
+ *  ArabicDiacritizer is loaded), the writer's letters and marks kept: the Vowel marks button puts it
+ *  in the box to check and fix. */
+export function arTashkeel(text: string): string {
+  return call("arTashkeel", { text });
 }
 
 /** Whether Speak reads Mandarin in `text` with the chip `lang`: a phrase with Han characters, or a

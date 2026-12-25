@@ -70,3 +70,13 @@ export function call<T>(fn: string, args: Record<string, unknown> = {}): T {
   if (status !== 0) throw new Error(`engine ${fn}: ${v.error}`);
   return v as T;
 }
+
+/** Hand the engine the Arabic diacritizer's file (public/data/arabic-diacritizer.bin); throws if it is refused. */
+export function loadArabicDiacritizer(bytes: Uint8Array): void {
+  const e = x();
+  const p = e.chimera_alloc(bytes.length);
+  new Uint8Array(e.memory.buffer, p, bytes.length).set(bytes);
+  const status = (e.chimera_arabic_load as Fn)(p, bytes.length);
+  e.chimera_free(p, bytes.length);
+  if (status !== 0) throw new Error("engine: the Arabic diacritizer file was refused");
+}

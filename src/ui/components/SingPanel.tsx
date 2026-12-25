@@ -13,6 +13,8 @@ import { PianoRoll } from "./PianoRoll.tsx";
 import { SpectrumView } from "./SpectrumView.tsx";
 import { Chip, Screen } from "./Screen.tsx";
 import { LangPick } from "./LangPick.tsx";
+import { Tashkeel } from "./Tashkeel.tsx";
+import { hasArabic } from "../../wasm/engine.ts";
 import { EncoderPages } from "./Encoder.tsx";
 import { noteName } from "./VoiceControls.tsx";
 import type { InfoFn } from "./AnatomyView.tsx";
@@ -58,6 +60,7 @@ function Lyrics() {
         onChange={(e) => setLyrics(e.target.value)}
         onKeyDown={(e) => e.stopPropagation()}
         rows={Math.min(4, lyrics.split("\n").length)}
+        dir="auto"
         lang={lang}
         aria-label="Lyrics to sing"
         placeholder="Type the words to sing"
@@ -155,6 +158,8 @@ function SingActions() {
   const playing = useSing((s) => s.playing);
   const tune = useSing((s) => s.tune);
   const setTune = useSing((s) => s.setTune);
+  const lyrics = useSing((s) => s.lyrics);
+  const setLyrics = useSing((s) => s.setLyrics);
   const [pending, setPending] = useState(false);
   const [recording, setRecording] = useState(false);
   const [clip, setClip] = useState<{ file: File; url: string } | null>(null);
@@ -244,6 +249,7 @@ function SingActions() {
           if ((playing || pending) && !recording) sing(id);
         }}
       />
+      {hasArabic(lyrics) && <Tashkeel text={lyrics} onFill={setLyrics} />}
       {canRecord() && (
         <Chip toggle={false} onClick={() => (recording ? stop() : sing(tune, true))} title="Sing it again and record the face into a video">
           {recording ? "Cancel" : "Record video"}

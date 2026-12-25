@@ -10,8 +10,8 @@
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
 import { inPlugin, setParam } from "../audio/pluginBridge.ts";
-import { g2p, zh } from "./speech.ts";
-import { hasHan, lyricsToSyllables, type DialectPreset, type Lang, type Syllable } from "../wasm/engine.ts";
+import { ar, g2p, zh } from "./speech.ts";
+import { hasArabic, hasHan, lyricsToSyllables, type DialectPreset, type Lang, type Syllable } from "../wasm/engine.ts";
 import { planSong, planNoteOn, planNoteOff, planMelisma } from "../wasm/engine.ts";
 import { EXHALE_LABEL } from "../wasm/engine.ts";
 import type { Gesture } from "../wasm/types.ts";
@@ -33,7 +33,7 @@ export const roll: { notes: RollNote[] } = { notes: [] };
 
 export const DEFAULT_LYRICS = "Hello there, I am a voice made of air.";
 /** the opening words in each language (choosing the other language swaps one for the other) */
-const DEFAULT_LYRICS_OF: Record<Lang, string> = { en: DEFAULT_LYRICS, tr: "Merhaba, ben havadan yapılmış bir sesim.", es: "Hola, soy una voz hecha de aire.", fi: "Hei, olen ilmasta tehty ääni." };
+const DEFAULT_LYRICS_OF: Record<Lang, string> = { en: DEFAULT_LYRICS, tr: "Merhaba, ben havadan yapılmış bir sesim.", es: "Hola, soy una voz hecha de aire.", fi: "Hei, olen ilmasta tehty ääni.", ar: "مَرْحَبًا، أَنَا صَوْتٌ مَصْنُوعٌ مِنَ الْهَوَاءْ." };
 
 /** sung when the lyrics are empty */
 const AH: Syllable = { text: "ah", onset: [], nucleus: { ipa: "ɑ", stress: 1 }, coda: [], wordEnd: true, phraseEnd: false };
@@ -83,7 +83,7 @@ function kept(): { lyrics: string; lang: Lang; dialect: DialectPreset; tune: str
     if (!k) return d;
     return {
       lyrics: typeof k.lyrics === "string" ? k.lyrics : d.lyrics,
-      lang: k.lang === "tr" || k.lang === "es" || k.lang === "fi" ? k.lang : d.lang,
+      lang: k.lang === "tr" || k.lang === "es" || k.lang === "fi" || k.lang === "ar" ? k.lang : d.lang,
       dialect: k.dialect === "rioplatense" || k.dialect === "castellano" ? k.dialect : d.dialect,
       tune: TUNES.some((t) => t.id === k.tune) ? (k.tune as string) : d.tune,
       tempo: typeof k.tempo === "number" && k.tempo >= 0.5 && k.tempo <= 1.5 ? k.tempo : d.tempo,
@@ -119,7 +119,7 @@ export const useSing = create<SingState>((set, get) => ({
     }
     stopDemo();
     set({ lyrics: text, syllables: lyricsToSyllables(text, get().lang, get().dialect), cursor: 0 });
-    if (hasHan(text) && !zh.loaded) ensureDictionary();
+    if ((hasHan(text) && !zh.loaded) || (hasArabic(text) && !ar.loaded)) ensureDictionary();
   },
   setLang: (lang) => {
     const s = get();
@@ -179,7 +179,8 @@ useSing.subscribe((s, p) => {
 
 /**
  * Load what the lyrics' front ends need (the pronouncing dictionary; the Mandarin lexicon when there
- * are Han characters), then re-read the lyrics with it (the cursor stays).
+ * are Han characters; the Arabic diacritizer when there are Arabic letters), then re-read the lyrics
+ * with it (the cursor stays).
  */
 export function ensureDictionary(): void {
   // in the plugin Rust reads the lyrics, with its own copy of the dictionary
@@ -187,6 +188,7 @@ export function ensureDictionary(): void {
   const needs: Promise<void>[] = [];
   if (!g2p.loaded) needs.push(g2p.load());
   if (!zh.loaded && hasHan(useSing.getState().lyrics)) needs.push(zh.load());
+  if (!ar.loaded && hasArabic(useSing.getState().lyrics)) needs.push(ar.load());
   if (!needs.length) return;
   // a failed load leaves the rest working (letter-to-sound rules for English)
   void Promise.allSettled(needs).then(() => {
@@ -423,13 +425,14 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const token = demoToken;
   await ready?.();
   // Turkish reads by rule: no English dictionary to wait for
-  if (useSing.getState().lang === "en")
+  if (useSing.getState().lang === "en" || useSing.getState().lang === "ar")
     try {
       await g2p.load();
     } catch {
       // letter-to-sound rules
     }
   if (hasHan(useSing.getState().lyrics)) await zh.load().catch(() => {});
+  if (hasArabic(useSing.getState().lyrics)) await ar.load().catch(() => {});
   if (token !== demoToken) return false;
   const st = useSing.getState();
   // read again: the dictionary may have arrived since the words were typed
