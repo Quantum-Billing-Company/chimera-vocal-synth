@@ -11,6 +11,7 @@ lyrics ──► router ──► FRONT END ──► syllables ──► BACK E
                         Pinyin: typed with tones
                         Russian: spelling rules
                         Spanish: spelling rules
+                        Arabic: marks + a model
                         explicit syllables
 ```
 
@@ -36,6 +37,7 @@ Korean and Mandarin need (`ɕ ʑ tɕ dʑ tʂ dʐ ɥ`, step 3), aspiration as the
 | Latin, when chosen | Turkish | nothing: spelling rules, stress by rule ([turkish.md](turkish.md)) | `phonetics/turkish.rs` |
 | Latin, when chosen | Spanish | nothing: spelling rules, written stress and dialect presets | `phonetics/spanish.rs` |
 | Latin, when chosen | Finnish | nothing: phonemic spelling rules, initial stress ([finnish.md](finnish.md)) | `phonetics/finnish.rs` |
+| Arabic | Arabic (MSA) | nothing to fetch: the marks as written, the missing ones from a 1.27 MB character model (`public/data/arabic-diacritizer.bin`), fetched the first time Arabic is read ([arabic.md](arabic.md)) | `phonetics/arabic.rs`, `arabic_diacritizer.rs` |
 
 The router (`read_lyrics` in `syllables.rs`) sends each word to the front end whose script it is
 in, so a line can mix them (`我爱你 hello 빵야 nǐhǎo`). It also handles what every language

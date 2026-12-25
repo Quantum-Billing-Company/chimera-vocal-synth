@@ -29,8 +29,8 @@ for tests and the `chimera` CLI.
 
 - **Play**: drag the tongue, lips and jaw in a live cutaway of the head; vowel pad, encoders,
   computer keyboard and Web MIDI.
-- **Speak**: English text (CMUdict with a letter-to-sound fallback), Turkish, Spanish or Finnish
-  text, or IPA, turned into gestures and prosody, with the gestural score and a consonant chart on
+- **Speak**: English text (CMUdict with a letter-to-sound fallback), Turkish, Spanish, Finnish or
+  Arabic text (Modern Standard, with or without its vowel marks), or IPA, turned into gestures and prosody, with the gestural score and a consonant chart on
   screen. Latin-script language is chosen with one shared setting for Speak and Sing; Spanish has
   Neutro, Rioplatense and Castellano presets. In IPA mode a notice under the box lists the symbols
   and marks the voice doesn't say (`chimera render speech` prints the same as warnings).
@@ -39,7 +39,8 @@ for tests and the `chimera` CLI.
   9:16 clip to share. The keys sing the same words a syllable at a time, legato or not, onto a
   pitch roll; consonants land before the beat. Lyrics can be English, Turkish, Spanish or Finnish
   (chosen with EN/TR/ES/FI: Latin script can't tell them apart), Korean (Hangul: one block per note,
-  with Korean sound rules), Japanese (kana, one mora per note) or Russian; each language is a front
+  with Korean sound rules), Japanese (kana, one mora per note), Russian or Arabic (with or without
+  tashkeel: a small model, fetched the first time Arabic is read, adds the vowel marks plain text leaves out, [docs/arabic.md](docs/arabic.md)); each language is a front
   end ([docs/language-front-ends.md](docs/language-front-ends.md)). Spanish supports neutral Latin
   American, Rioplatense and Castilian presets.
 - **Beatbox**: pads and a step sequencer, every drum an articulatory gesture.
@@ -119,6 +120,8 @@ bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json   # a score's part →
 - [docs/russian.md](docs/russian.md): how Russian text is read, and what is approximate.
 - [docs/turkish.md](docs/turkish.md): how Turkish text is read: k, g and l, ğ, stress.
 - [docs/finnish.md](docs/finnish.md): how Finnish text is read: vowel calibration, diphthongs, quantity, clusters.
+- [docs/arabic.md](docs/arabic.md): how Arabic text is read: tashkeel and the diacritizer, emphatics, the
+  article, pausal forms.
 - [docs/hill-climb/](docs/hill-climb/): the rules and log for tuning the voice one measured
   step at a time.
 - [docs/rig.md](docs/rig.md): the body rig the 3D head can be worn on.
@@ -129,5 +132,6 @@ Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md). Agents: see [AGENTS.md](AG
 
 [MIT](LICENSE). Bundled third-party files keep their own licenses: the CMU Pronouncing
 Dictionary ([public/data/CMUDICT-LICENSE.txt](public/data/CMUDICT-LICENSE.txt)), the fonts
-([public/fonts/](public/fonts/)) and the body rig's mesh (CC0, MakeHuman and MPFB2:
-[docs/rig.md](docs/rig.md#provenance)).
+([public/fonts/](public/fonts/)), the body rig's mesh (CC0, MakeHuman and MPFB2:
+[docs/rig.md](docs/rig.md#provenance)) and the Arabic diacritizer's modern training sentences (CC BY 4.0, FLEURS voweled by
+CATT: [LICENSE-fleurs-catt.md](tools/arabic-diacritizer/data/LICENSE-fleurs-catt.md)).
