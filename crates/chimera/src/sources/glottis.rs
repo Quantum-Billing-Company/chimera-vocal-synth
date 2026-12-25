@@ -218,12 +218,16 @@ impl ParametricGlottis {
         if p.fry > 0.0 {
             oq = oq * (1.0 - p.fry) + 0.28 * p.fry;
         }
-        let mut pulse = if p.return_ratio > 0.0 { shape_lf(self.phase, oq, p.skew, p.return_ratio) } else { shape(self.phase, oq, p.skew, p.closure_sharpness) };
+        // a louder voice closes more abruptly: Rd, and with it Ta, falls as effort rises (Fant 1995;
+        // Gobl & Ní Chasaide 2003), so the return phase shortens with effort, by a factor e per unit
+        // of it from the middle (0.5), and a loud note gains its high harmonics as well as its level
+        let ra = if p.return_ratio > 0.0 { p.return_ratio * exp(0.5 - p.effort) } else { 0.0 };
+        let mut pulse = if ra > 0.0 { shape_lf(self.phase, oq, p.skew, ra) } else { shape(self.phase, oq, p.skew, p.closure_sharpness) };
         if p.fry > 0.3 {
             // second, weaker pulse shortly after the first (double pulsing typical of fry)
             let ph2 = self.phase - 0.38;
             if ph2 > 0.0 {
-                let second = if p.return_ratio > 0.0 { shape_lf(ph2, oq * 0.8, p.skew, p.return_ratio) } else { shape(ph2, oq * 0.8, p.skew, p.closure_sharpness) };
+                let second = if ra > 0.0 { shape_lf(ph2, oq * 0.8, p.skew, ra) } else { shape(ph2, oq * 0.8, p.skew, p.closure_sharpness) };
                 pulse += 0.55 * smoothstep(0.3, 0.8, p.fry) * second;
             }
         }
