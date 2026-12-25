@@ -5,6 +5,8 @@
 use crate::control::score::Gesture;
 use serde::{Deserialize, Serialize};
 
+pub mod arabic;
+pub mod arabic_diacritizer;
 pub mod beatbox;
 pub mod durations;
 pub mod english;

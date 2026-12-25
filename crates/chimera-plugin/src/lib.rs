@@ -38,6 +38,10 @@ pub fn g2p() -> &'static EnglishG2P {
         if flate2::read::GzDecoder::new(GZ).read_to_string(&mut text).is_ok() {
             g.load_dict(&text);
         }
+        // the Arabic front end's diacritizer, loaded with the dictionary: plain Arabic lyrics and
+        // text get their vowel marks (public/data/arabic-diacritizer.bin, as the page fetches it)
+        static AR: &[u8] = include_bytes!("../../../public/data/arabic-diacritizer.bin");
+        let _ = chimera::phonetics::arabic_diacritizer::load(AR);
         g
     })
 }

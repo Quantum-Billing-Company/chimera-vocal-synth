@@ -126,4 +126,19 @@ pub static DEMO_SONGS: &[DemoSong] = &[
         ],
         octave: SongOctave { male: -1.0, female: 0.0, child: 0.0 },
     },
+    DemoSong {
+        // words by al-Mutanabbi (d. 965; public domain), fully voweled so they are read as written; an
+        // original tune for this instrument in maqam Hijaz on D. One syllable per note, the
+        // hemistichs parted by the comma
+        name: "الخيل والليل",
+        bpm: 92.0,
+        lyrics: "الْخَيْلُ وَاللَّيْلُ وَالْبَيْدَاءُ تَعْرِفُنِي، وَالسَّيْفُ وَالرُّمْحُ وَالْقِرْطَاسُ وَالْقَلَمُ.",
+        notes: &[
+            [62.0, 0.5], [66.0, 0.5], [67.0, 1.0], [67.0, 0.5], [69.0, 0.5], [70.0, 1.0], [69.0, 0.5],
+            [67.0, 0.5], [69.0, 1.0], [67.0, 1.0], [66.0, 0.5], [67.0, 0.5], [66.0, 0.5], [63.0, 2.0],
+            [69.0, 0.5], [70.0, 0.5], [69.0, 1.0], [67.0, 0.5], [69.0, 0.5], [67.0, 1.0], [66.0, 0.5],
+            [67.0, 0.5], [66.0, 1.0], [63.0, 1.0], [62.0, 0.5], [63.0, 0.5], [66.0, 0.5], [62.0, 2.5],
+        ],
+        octave: SongOctave { male: -1.0, female: 0.0, child: 0.0 },
+    },
 ];

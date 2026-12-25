@@ -23,6 +23,7 @@ usage: chimera <command> [args] [--float]
   render mandarin <out> [\"你好。\"] [male|female|child]
   render spanish <out> [\"Texto español.\"] [male|female|child] [--dialect neutro|rioplatense|castellano]
   render finnish <out> [\"Suomenkielinen teksti.\"] [male|female|child]
+  render arabic  <out> [\"نص عربي.\"] [male|female|child]
   render song    [outdir] [male|female|child]
   render notes   <in.json> <out> [male|female|child] [--artic tracks.json] [--tele voice.tele]
                  (melody file; midi <= 0 is a rest; \"lang\": \"tr\", \"es\" or \"fi\" reads Latin script accordingly;
@@ -116,6 +117,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 "mandarin" => render::mandarin(&ctx, rest),
                 "spanish" => render::spanish(&ctx, rest),
                 "finnish" => render::finnish(&ctx, rest),
+                "arabic" => render::arabic(&ctx, rest),
                 "song" => render::song(&ctx, rest),
                 "notes" => render::notes(&ctx, rest),
                 "beatbox" => render::beatbox(&ctx, rest),
@@ -136,7 +138,8 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 Some("tr") => Lang::Tr,
                 Some("es") => Lang::Es,
                 Some("fi") => Lang::Fi,
-                Some(l) => return Err(format!("no front end for {l}: en, tr, es or fi")),
+                Some("ar") => Lang::Ar,
+                Some(l) => return Err(format!("no front end for {l}: en, tr, es, fi or ar")),
             };
             // options start after the positionals: the lyrics argument may itself be "--dialect"
             let first_option = if args.get(2).map(String::as_str) == Some("--dialect") { 2 } else { 3 };
@@ -163,7 +166,15 @@ fn run(args: Vec<String>) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    match run(std::env::args().skip(1).collect()) {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    // plain Arabic in a render (speech, lyrics, songs) gets its vowel marks from the diacritizer;
+    // without the file it is read with the writer's marks only
+    if args.first().is_some_and(|a| a == "render") {
+        if let Err(e) = render::arabic_model() {
+            eprintln!("warning: {e}");
+        }
+    }
+    match run(args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{e}");

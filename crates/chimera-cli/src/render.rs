@@ -52,6 +52,18 @@ pub fn g2p() -> Result<EnglishG2P, String> {
     Ok(g)
 }
 
+/// The Arabic front end's diacritizer (public/data/arabic-diacritizer.bin, from
+/// tools/arabic-diacritizer/export.py), loaded into the engine once; without it plain Arabic keeps
+/// only the writer's marks.
+pub fn arabic_model() -> Result<(), String> {
+    if chimera::phonetics::arabic_diacritizer::is_loaded() {
+        return Ok(());
+    }
+    let path = repo_path("public/data/arabic-diacritizer.bin");
+    let bytes = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+    chimera::phonetics::arabic_diacritizer::load(&bytes).map_err(|e| format!("{path}: {e}"))
+}
+
 /// The Mandarin front end's lexicon (public/data/mandarin.txt.gz, from tools/build-mandarin.ts).
 pub fn zh() -> Result<MandarinLexicon, String> {
     let path = repo_path("public/data/mandarin.txt.gz");
@@ -301,6 +313,21 @@ pub fn turkish(ctx: &Ctx, a: &[String]) -> Result<(), String> {
     let text = arg(a, 1, "Merhaba, nasılsın?");
     let body_name = arg(a, 2, "male");
     let s = say_phrases(&turkish::to_phrases(text), body_name, false, Lang::Tr)?;
+    println!("{}", s.shown);
+    let file = wav_name(name);
+    ctx.write_wav(&file, &s.out)?;
+    println!("wrote {file}  {} s", fixed(s.out.len() as f64 / FS, 2));
+    Ok(())
+}
+
+/// Arabic text (with or without its marks) through the Arabic reader and the phrase planner, the
+/// marks a plain text leaves out predicted. `render arabic <out> ["مرحبا بكم."] [body]`
+pub fn arabic(ctx: &Ctx, a: &[String]) -> Result<(), String> {
+    let name = arg(a, 0, "out/arabic");
+    let text = arg(a, 1, "مرحبا بكم في هذا العالم الجميل.");
+    let body_name = arg(a, 2, "male");
+    let s = say_phrases(&chimera::phonetics::speak::to_phrases(text, chimera::phonetics::syllables::Lang::En, &g2p()?, &chimera::phonetics::spanish::SpanishG2P::new(), &MandarinLexicon::new()), body_name, false, Lang::En)?;
+    println!("{}", chimera::phonetics::arabic::prepare(text, chimera::phonetics::arabic::Pausal::All));
     println!("{}", s.shown);
     let file = wav_name(name);
     ctx.write_wav(&file, &s.out)?;

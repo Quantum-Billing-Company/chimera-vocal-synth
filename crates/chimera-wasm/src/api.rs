@@ -145,7 +145,7 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             let text = arg::<String>(req, "text")?;
             let lang = arg::<Option<Lang>>(req, "lang")?.unwrap_or_default();
             let phrases = match lang {
-                Lang::En => st.g2p.to_phrases(&text),
+                Lang::En | Lang::Ar => st.g2p.to_phrases(&text),
                 Lang::Tr => turkish::to_phrases(&text),
                 Lang::Es => {
                     let mut es = SpanishG2P::new();
@@ -161,7 +161,7 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             let reduce = arg::<Option<bool>>(req, "reduce")?.unwrap_or(true);
             let lang = arg::<Option<Lang>>(req, "lang")?.unwrap_or_default();
             match lang {
-                Lang::En => to_json(&st.g2p.word(&word, reduce)),
+                Lang::En | Lang::Ar => to_json(&st.g2p.word(&word, reduce)),
                 Lang::Tr => to_json(&turkish::word(&word, true)),
                 Lang::Es => {
                     let mut es = SpanishG2P::new();
@@ -200,6 +200,8 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             apply_dialect(&mut es, req)?;
             to_json(&chimera::phonetics::speak::to_phrases(&arg::<String>(req, "text")?, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default(), &st.g2p, &es, &st.mandarin))
         }
+        // Arabic text with its marks filled in, for the writer to see and fix (the تشكيل button)
+        "arTashkeel" => Ok(Value::String(chimera::phonetics::arabic::tashkeel(&arg::<String>(req, "text")?))),
         // whether Speak reads Mandarin in the text with the chip `lang` (Han characters, or a line
         // of toned pinyin)
         "zhText" => to_json(&chimera::phonetics::speak::is_mandarin_text(&arg::<String>(req, "text")?, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default())),

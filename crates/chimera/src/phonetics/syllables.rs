@@ -14,6 +14,7 @@
 
 use crate::anatomy::human::BodyMix;
 use super::english::js_is_space;
+use super::arabic::{self, Arabic};
 use super::japanese::Japanese;
 use super::korean::Korean;
 use super::mandarin::{Mandarin, MandarinLexicon, Pinyin};
@@ -271,7 +272,7 @@ impl<F: Fn(&str, bool) -> Vec<Segment>> WordSource for F {
 fn is_lyric_punct(c: char) -> bool {
     // ASCII, the full-width forms Chinese and Japanese lyrics use, and the half-width ､ ｡ typed
     // with half-width katakana
-    matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '\n' | '，' | '。' | '！' | '？' | '；' | '：' | '、' | '\u{FF64}' | '\u{FF61}')
+    matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '\n' | '،' | '؛' | '؟' | '，' | '。' | '！' | '？' | '；' | '：' | '、' | '\u{FF64}' | '\u{FF61}')
 }
 /// A language front end: claims the words written in its script and turns each into sung syllables
 /// (IPA onset, nucleus and coda; each syllable's text is its part of the word's spelling).
@@ -523,7 +524,9 @@ pub fn lyrics_to_syllables_with(text: &str, g2p: &impl WordSource, zh: &Mandarin
     lyrics_in(text, g2p, zh, Lang::En)
 }
 
-/// The language selected for Latin-script text in Speak and Sing.
+/// The language selected for Latin-script text in Speak and Sing. Arabic (`Ar`) is read from its
+/// own script whatever is chosen; choosing it reads Latin words beside it as English, and the app
+/// offers Arabic examples.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Lang {
@@ -532,6 +535,7 @@ pub enum Lang {
     Tr,
     Es,
     Fi,
+    Ar,
 }
 
 /// Lyrics → sung syllables through every built-in front end, with Latin script read as `lang`:
@@ -540,20 +544,33 @@ pub enum Lang {
 /// its lexicon (empty: Han characters are skipped). The one list the app, the wasm engine and the
 /// CLI all read lyrics through, so a new front end can't be missing from one of them.
 pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: Lang) -> Vec<Syllable> {
-    match lang {
-        Lang::En => read_lyrics(text, &[&Pinyin, &English(g2p), &Korean, &Russian, &Japanese, &Mandarin(zh)]),
-        Lang::Tr => read_lyrics(text, &[&Pinyin, &Turkish, &Korean, &Russian, &Japanese, &Mandarin(zh)]),
+    // Arabic: the marks a plain text leaves out are filled in from the whole line first, and a line's
+    // last word takes its pausal form where the marks were predicted
+    let prepared;
+    let text = if arabic::contains_arabic(text) {
+        prepared = arabic::prepare(text, arabic::Pausal::Predicted);
+        prepared.as_str()
+    } else {
+        text
+    };
+    let mut out = match lang {
+        Lang::En | Lang::Ar => read_lyrics(text, &[&Pinyin, &English(g2p), &Korean, &Russian, &Japanese, &Mandarin(zh), &Arabic]),
+        Lang::Tr => read_lyrics(text, &[&Pinyin, &Turkish, &Korean, &Russian, &Japanese, &Mandarin(zh), &Arabic]),
         // Spanish before pinyin: "tú", "sí", "té" are both, and the selected language wins. A word
         // carrying a pinyin-only tone mark or digit is declined by Spanish, so "nǐhǎo"/"ni3" stay pinyin.
         Lang::Es => {
             let nfc = super::spanish::normalize_spanish(text);
-            read_lyrics(&nfc, &[&Spanish(g2p), &Pinyin, &Korean, &Russian, &Japanese, &Mandarin(zh)])
+            read_lyrics(&nfc, &[&Spanish(g2p), &Pinyin, &Korean, &Russian, &Japanese, &Mandarin(zh), &Arabic])
         }
         Lang::Fi => {
             let nfc = super::finnish::normalize_nfc(text);
-            let mut out = read_lyrics(&nfc, &[&Pinyin, &Finnish, &Korean, &Russian, &Japanese, &Mandarin(zh)]);
+            let mut out = read_lyrics(&nfc, &[&Pinyin, &Finnish, &Korean, &Russian, &Japanese, &Mandarin(zh), &Arabic]);
             super::finnish::adjust_boundaries(&mut out);
             out
         }
+    };
+    if arabic::contains_arabic(text) {
+        arabic::link_wasl(&mut out);
     }
+    out
 }

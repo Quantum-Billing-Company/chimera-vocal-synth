@@ -76,6 +76,17 @@ pub unsafe extern "C" fn chimera_free(p: *mut u8, n: usize) {
     drop(unsafe { Box::from_raw(core::ptr::slice_from_raw_parts_mut(p as *mut u64, words)) });
 }
 
+/// Load the Arabic diacritizer from `public/data/arabic-diacritizer.bin`'s bytes, in a buffer from
+/// `chimera_alloc` (the page fetches the file the first time it reads Arabic). 0: loaded.
+///
+/// # Safety
+/// `p` and `n` must describe `n` readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn chimera_arabic_load(p: *const u8, n: usize) -> u32 {
+    let bytes = unsafe { core::slice::from_raw_parts(p, n) };
+    u32::from(chimera::phonetics::arabic_diacritizer::load(bytes).is_err())
+}
+
 // ------------------------------------------------------------------ gesture records
 
 fn opt(x: f64) -> Option<f64> {
