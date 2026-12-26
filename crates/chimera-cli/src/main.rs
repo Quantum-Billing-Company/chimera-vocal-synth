@@ -43,6 +43,7 @@ usage: chimera <command> [args] [--float]
   calibrate vowels     [male|female|child|all] [--missing] [--out file]
                        (--missing: fit only vowels the table lacks; existing entries stay untouched)
   calibrate consonants [--out file]
+  licenses       (the notices of the dictionaries built into this binary)
 
 Output names are stems (<out>.wav). --float writes 32-bit float WAVs instead of 16-bit PCM.
 Calibration writes the tables the engine embeds, in crates/chimera/src/phonetics/.";
@@ -50,7 +51,7 @@ Calibration writes the tables the engine embeds, in crates/chimera/src/phonetics
 /// The output rate of every render.
 pub const FS: f64 = 48000.0;
 
-/// The repository root (data files and the generated tables are found from here).
+/// The repository root (the judges' data and the generated tables are found from here).
 pub fn repo_path(rel: &str) -> String {
     format!("{}/../../{rel}", env!("CARGO_MANIFEST_DIR"))
 }
@@ -157,6 +158,15 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
         ["calibrate", "vowels", ..] => calibrate::vowels(&args[2..]),
         ["calibrate", "consonants", ..] => calibrate::consonants(&args[2..]),
+        ["licenses", ..] => {
+            println!(
+                "The dictionaries built into this binary keep their own licenses.\n\nCMU Pronouncing Dictionary:\n\n{}\nMandarin lexicon:\n\n{}\nArabic diacritizer:\n\n{}",
+                render::CMUDICT_LICENSE,
+                render::MANDARIN_LICENSE,
+                render::ARABIC_DIACRITIZER_LICENSE
+            );
+            Ok(())
+        }
         ["help" | "--help" | "-h", ..] => {
             println!("{USAGE}");
             Ok(())
@@ -167,8 +177,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    // plain Arabic in a render (speech, lyrics, songs) gets its vowel marks from the diacritizer;
-    // without the file it is read with the writer's marks only
+    // plain Arabic in a render (speech, lyrics, songs) gets its vowel marks from the diacritizer
     if args.first().is_some_and(|a| a == "render") {
         if let Err(e) = render::arabic_model() {
             eprintln!("warning: {e}");

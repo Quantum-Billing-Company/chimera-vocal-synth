@@ -47,8 +47,7 @@ Standard Arabic (MSA, الفصحى); no dialect yet.
 
 A two-layer bidirectional LSTM over characters, 1.24 million weights stored as 8-bit integers
 (`public/data/arabic-diacritizer.bin`, 1.27 MB). It is data, like the Mandarin lexicon: the page
-fetches it the first time it reads Arabic, the CLI reads it from `public/data/`, and the plugin
-carries a copy, so the engine's own download doesn't grow. Until it has loaded, plain text is read
+fetches it the first time it reads Arabic, and the CLI and the plugin carry a copy, so the engine's own download doesn't grow. Until it has loaded, plain text is read
 with the writer's marks only. For each letter it picks one of 15 classes: nothing, a vowel, sukun, tanween, or shadda
 with one of those. It runs when a text is read, off the audio thread.
 

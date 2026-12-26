@@ -1,7 +1,7 @@
 //! `chimera render …`: ports of `tools/render-{speech,text,song,beatbox,creature,vowels}.ts`.
 
 use crate::js::{fixed, num, pad_end, pad_start};
-use crate::{Ctx, FS, arg, body, body_mix, peak, repo_path, wav_name};
+use crate::{Ctx, FS, arg, body, body_mix, peak, wav_name};
 use chimera::analysis::lpc::{FormantOpts, estimate_formants};
 use chimera::anatomy::human::{ArticKey, BodyMix, N_ARTIC};
 use chimera::analysis::pitch::{YinOpts, yin_pitch};
@@ -39,39 +39,43 @@ fn render_blocks(v: &mut HumanVoice, out: &mut [f32]) {
     }
 }
 
+// The dictionaries are built in, so `chimera` runs without its checkout (`cargo install`, a copied
+// binary). Their licenses ask that the notice go with a copy: `chimera licenses` prints both.
+const CMUDICT_GZ: &[u8] = include_bytes!("../../../public/data/cmudict.txt.gz");
+pub const CMUDICT_LICENSE: &str = include_str!("../../../public/data/CMUDICT-LICENSE.txt");
+const MANDARIN_GZ: &[u8] = include_bytes!("../../../public/data/mandarin.txt.gz");
+pub const MANDARIN_LICENSE: &str = include_str!("../../../public/data/MANDARIN-PINYIN-LICENSE.txt");
+
+fn gunzip(gz: &[u8]) -> Result<String, String> {
+    let mut text = String::new();
+    flate2::read::GzDecoder::new(gz).read_to_string(&mut text).map_err(|e| format!("a built-in dictionary: {e}"))?;
+    Ok(text)
+}
+
 /// The CMU dictionary (`public/data/cmudict.txt.gz`) loaded into a G2P.
 pub fn g2p() -> Result<EnglishG2P, String> {
-    let path = repo_path("public/data/cmudict.txt.gz");
-    let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
-    let mut text = String::new();
-    flate2::read::GzDecoder::new(&gz[..])
-        .read_to_string(&mut text)
-        .map_err(|e| format!("{path}: {e}"))?;
     let mut g = EnglishG2P::new();
-    g.load_dict(&text);
+    g.load_dict(&gunzip(CMUDICT_GZ)?);
     Ok(g)
 }
 
 /// The Arabic front end's diacritizer (public/data/arabic-diacritizer.bin, from
-/// tools/arabic-diacritizer/export.py), loaded into the engine once; without it plain Arabic keeps
-/// only the writer's marks.
+/// tools/arabic-diacritizer/export.py), built in like the dictionaries and loaded into the engine
+/// once.
+const ARABIC_DIACRITIZER: &[u8] = include_bytes!("../../../public/data/arabic-diacritizer.bin");
+pub const ARABIC_DIACRITIZER_LICENSE: &str = include_str!("../../../public/data/ARABIC-DIACRITIZER-LICENSE.txt");
+
 pub fn arabic_model() -> Result<(), String> {
     if chimera::phonetics::arabic_diacritizer::is_loaded() {
         return Ok(());
     }
-    let path = repo_path("public/data/arabic-diacritizer.bin");
-    let bytes = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
-    chimera::phonetics::arabic_diacritizer::load(&bytes).map_err(|e| format!("{path}: {e}"))
+    chimera::phonetics::arabic_diacritizer::load(ARABIC_DIACRITIZER).map_err(|e| format!("the built-in Arabic diacritizer: {e}"))
 }
 
 /// The Mandarin front end's lexicon (public/data/mandarin.txt.gz, from tools/build-mandarin.ts).
 pub fn zh() -> Result<MandarinLexicon, String> {
-    let path = repo_path("public/data/mandarin.txt.gz");
-    let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
-    let mut text = String::new();
-    flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
     let mut l = MandarinLexicon::new();
-    l.load(&text);
+    l.load(&gunzip(MANDARIN_GZ)?);
     Ok(l)
 }
 

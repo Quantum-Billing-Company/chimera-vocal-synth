@@ -38,13 +38,17 @@ for tests and the `chimera` CLI.
   fitted to a phrase of it (Tempo and Key on the Voice screen); **Record video** sings it again into a
   9:16 clip to share. The keys sing the same words a syllable at a time, legato or not, onto a
   pitch roll; consonants land before the beat. Lyrics can be English, Turkish, Spanish or Finnish
-  (chosen with EN/TR/ES/FI: Latin script can't tell them apart), Korean (Hangul: one block per note,
-  with Korean sound rules), Japanese (kana, one mora per note), Russian or Arabic (with or without
-  tashkeel: a small model, fetched the first time Arabic is read, adds the vowel marks plain text leaves out, [docs/arabic.md](docs/arabic.md)); each language is a front
-  end ([docs/language-front-ends.md](docs/language-front-ends.md)). Spanish supports neutral Latin
-  American, Rioplatense and Castilian presets.
+  (chosen with EN/TR/ES/FI: Latin script can't tell them apart), Mandarin (Han characters), Korean
+  (Hangul: one block per note, with Korean sound rules), Japanese (kana, one mora per note), Russian
+  or Arabic (with or without tashkeel: a small model, fetched the first time Arabic is read, adds the
+  vowel marks plain text leaves out, [docs/arabic.md](docs/arabic.md)); each language is a front end
+  ([docs/language-front-ends.md](docs/language-front-ends.md)). Spanish supports neutral Latin
+  American, Rioplatense and Castilian presets. The Tune menu lists the moods, which take any words,
+  then the demo songs under their language.
 - **Beatbox**: pads and a step sequencer, every drum an articulatory gesture.
-- **Bestiary**: songbird (two-voice syrinx), seal, alligator and elephant.
+- **Bestiary**: songbird (two-voice syrinx), seal, alligator, elephant, cat (meows, and a purr
+  that keeps going as it breathes in) and sperm whale (seven Dominica codas, a creak and
+  echolocation clicks).
 - **Duet** (`?show=<id>`): two 3D heads replay a pre-rendered song.
 
 Male, female and child bodies blend continuously. Everything on screen animates from live
@@ -105,6 +109,9 @@ bun tools/spectrogram.ts in.wav out.png
 bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json   # a score's part → `render notes` melody
 ```
 
+`cargo install --path crates/chimera-cli` puts `chimera` on your PATH. The dictionaries are built in,
+so renders work without the checkout (`chimera licenses` prints their notices).
+
 ## Docs
 
 - [docs/architecture.md](docs/architecture.md): the acoustic model (FDTD airway, sources,
@@ -133,5 +140,5 @@ Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md). Agents: see [AGENTS.md](AG
 [MIT](LICENSE). Bundled third-party files keep their own licenses: the CMU Pronouncing
 Dictionary ([public/data/CMUDICT-LICENSE.txt](public/data/CMUDICT-LICENSE.txt)), the fonts
 ([public/fonts/](public/fonts/)), the body rig's mesh (CC0, MakeHuman and MPFB2:
-[docs/rig.md](docs/rig.md#provenance)) and the Arabic diacritizer's modern training sentences (CC BY 4.0, FLEURS voweled by
-CATT: [LICENSE-fleurs-catt.md](tools/arabic-diacritizer/data/LICENSE-fleurs-catt.md)).
+[docs/rig.md](docs/rig.md#provenance)) and the Arabic diacritizer's training data (MIT and CC BY 4.0:
+[public/data/ARABIC-DIACRITIZER-LICENSE.txt](public/data/ARABIC-DIACRITIZER-LICENSE.txt)).

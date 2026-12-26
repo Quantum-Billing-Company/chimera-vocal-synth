@@ -1,0 +1,11 @@
+arabic-diacritizer.bin: CHIMERA's Arabic diacritizer (tools/arabic-diacritizer/), MIT like the
+rest of CHIMERA. It was trained on:
+
+- the cleaned Tashkeela benchmark of Fadel, Tuffaha, Al-Jawarneh and Al-Ayyoub, "Arabic Text
+  Diacritization Using Deep Neural Networks" (2019),
+  https://github.com/AliOsm/arabic-text-diacritization, MIT License, Copyright (c) 2019 Arabic
+  Text Diacritization Using Deep Neural Networks;
+- Arabic (ar_eg) transcriptions of FLEURS (Conneau et al. 2022,
+  https://huggingface.co/datasets/google/fleurs), CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/), voweled by CATT (Abjad AI,
+  https://github.com/abjadai/catt, Apache 2.0).
